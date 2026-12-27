@@ -7,13 +7,13 @@ def main() -> int:
     data = sys.stdin.buffer.read()
     try:
         from pdf_importer import parse_pdf_document
-    except ImportError:
+    except ImportError as exc:
         sys.stdout.buffer.write(
             json.dumps(
                 {
                     "ok": False,
                     "status": 500,
-                    "detail": "Layout-aware PDF import is not installed on the backend. Install pdfplumber.",
+                    "detail": f"Layout-aware PDF import is not installed on the backend. Install pdfplumber. ({exc})",
                 }
             ).encode("utf-8")
         )
@@ -21,15 +21,15 @@ def main() -> int:
 
     try:
         result = parse_pdf_document(data)
-    except RuntimeError:
+    except RuntimeError as exc:
+        cause = f" ({exc.__cause__})" if exc.__cause__ else ""
+        detail = (
+            f"Layout-aware PDF import is not installed on the backend. Install pdfplumber.{cause}"
+            if "pdfplumber" in str(exc).lower()
+            else f"PDF import failed: {exc}{cause}"
+        )
         sys.stdout.buffer.write(
-            json.dumps(
-                {
-                    "ok": False,
-                    "status": 500,
-                    "detail": "Layout-aware PDF import is not installed on the backend. Install pdfplumber.",
-                }
-            ).encode("utf-8")
+            json.dumps({"ok": False, "status": 500, "detail": detail}).encode("utf-8")
         )
         return 0
     except ValueError as exc:
