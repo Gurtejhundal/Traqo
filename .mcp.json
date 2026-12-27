@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "traqo": {
+      "command": "uv",
+      "args": ["run", "--script", "scripts/traqo_mcp.py"]
+    }
+  }
+}

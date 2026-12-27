@@ -5,6 +5,7 @@ import Home from './pages/Home'
 import Import from './pages/Import'
 import Edit from './pages/Edit'
 import './index.css'
+import { FloatingPip } from './components/Study'
 
 function AppRoutes() {
     return (
@@ -21,6 +22,7 @@ function AppRoutes() {
 }
 
 function App() {
+    if (window.traqoStudy && window.location.hash === '#pip') return <FloatingPip />
     return (
         <Router>
             <div className="app-container">

@@ -31,6 +31,7 @@ def _run_lightweight_migrations():
             "end_date": "end_date VARCHAR",
         },
         "tasks": {
+            "position": "position INTEGER",
             "properties_json": "properties_json TEXT DEFAULT '{}'",
         },
     }
@@ -482,7 +483,7 @@ def update_roadmap_content(roadmap_id: int, new_text: str, parser_func, user_id:
             )
             .join(models.Timeframe)
             .filter(models.Timeframe.roadmap_id == roadmap_id)
-            .order_by(models.Timeframe.id.asc(), models.Task.id.asc())
+            .order_by(models.Timeframe.id, models.Task.position.asc().nulls_last(), models.Task.id)
             .all()
         )
         task_ids = [row.id for row in existing_task_rows]
@@ -730,7 +731,7 @@ def get_tasks(roadmap_id: int, user_id: str, timeframe_id: Optional[int] = None)
         if timeframe_id:
             query = query.filter(models.Task.timeframe_id == timeframe_id)
 
-        tasks = query.order_by(models.Timeframe.id.asc(), models.Task.id.asc()).all()
+        tasks = query.order_by(models.Timeframe.id, models.Task.position.asc().nulls_last(), models.Task.id).all()
         return [
             {
                 "id": task.id,
@@ -811,6 +812,25 @@ def create_task(
         raise
     finally:
         db.close()
+
+
+def reorder_tasks(timeframe_id: int, task_ids: List[int], user_id: str):
+    with SessionLocal.begin() as db:
+        timeframe = (
+            db.query(models.Timeframe)
+            .join(models.Roadmap)
+            .filter(models.Timeframe.id == timeframe_id, models.Roadmap.user_id == user_id)
+            .with_for_update()
+            .first()
+        )
+        if not timeframe:
+            return None
+        tasks = {task.id: task for task in timeframe.tasks}
+        if len(tasks) != len(task_ids) or set(task_ids) != tasks.keys():
+            return False
+        for position, task_id in enumerate(task_ids):
+            tasks[task_id].position = position
+        return True
 
 
 def update_task_status(task_id: int, is_done: bool, user_id: str) -> bool:
@@ -1215,7 +1235,7 @@ def export_roadmap_data(roadmap_id: int, user_id: str) -> Optional[Dict[str, Any
 
         export_tasks = []
         for timeframe in sorted(roadmap.timeframes, key=lambda item: item.id):
-            for task in sorted(timeframe.tasks, key=lambda item: item.id):
+            for task in timeframe.tasks:
                 export_tasks.append(
                     {
                         "title": task.title,

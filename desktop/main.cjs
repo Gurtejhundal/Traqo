@@ -2,6 +2,7 @@ const { app, BrowserWindow, Menu, dialog, shell, session } = require('electron')
 const { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync, statSync, renameSync } = require('node:fs');
 const path = require('node:path');
 const { startBackend } = require('./backend.cjs');
+const { attachCompanion } = require('./companion.cjs');
 const { isWorkspaceURL, isExternalURL, validWindowState } = require('./policy.cjs');
 
 app.setName('Traqo');
@@ -68,9 +69,10 @@ function createWindow() {
     minWidth: 860, minHeight: 600, show: false, title: 'Traqo',
     backgroundColor: '#ffffff', icon: path.join(__dirname, 'resources', 'icon.png'),
     autoHideMenuBar: process.platform !== 'darwin',
-    webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, spellcheck: true },
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, spellcheck: true },
   });
   if (state.maximized) window.maximize();
+  if (backend) attachCompanion(window, backend.origin);
   window.once('ready-to-show', () => window.show());
   window.on('close', () => {
     const bounds = window.getNormalBounds();
@@ -126,6 +128,7 @@ async function launch() {
     item.setSaveDialogOptions({ title: 'Export roadmap', defaultPath: path.join(app.getPath('downloads'), path.basename(item.getFilename())) });
   });
   starting = false;
+  attachCompanion(window, backend.origin);
   if (window && !window.isDestroyed()) await window.loadURL(backend.origin);
   app.on('activate', () => {
     if (!window) { createWindow(); navigate('/'); }

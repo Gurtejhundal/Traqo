@@ -3,7 +3,8 @@ const { randomBytes } = require('node:crypto');
 const { createInterface } = require('node:readline');
 const path = require('node:path');
 
-function backendCommand({ packaged, resourcesPath, root, platform = process.platform, python = process.env.TRAQO_BACKEND_PYTHON }) {
+function backendCommand({ packaged, resourcesPath, root, platform = process.platform, python = process.env.TRAQO_BACKEND_PYTHON, rustBin = process.env.TRAQO_RUST_BACKEND_BIN }) {
+  if (rustBin) return [rustBin, []];
   if (packaged) return [path.join(resourcesPath, 'backend', 'traqo-backend', platform === 'win32' ? 'traqo-backend.exe' : 'traqo-backend'), []];
   return [python || path.join(root, '.venv-desktop', platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'), [path.join(root, 'backend', 'desktop_server.py')]];
 }

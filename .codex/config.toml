@@ -1,0 +1,4 @@
+[mcp_servers.traqo]
+command = "uv"
+args = ["run", "--script", "scripts/traqo_mcp.py"]
+startup_timeout_sec = 60

@@ -39,6 +39,12 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: 'backend/requirements*.txt'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
       - name: Linux desktop libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libfuse2 libgtk-3-0 libnss3 libasound2 xvfb
@@ -56,15 +62,38 @@ jobs:
           else
             ../.venv-desktop/bin/python -m pytest -q
           fi
+      - name: Rust format, lint, and tests
+        run: |
+          cargo fmt --manifest-path rust/Cargo.toml --check
+          cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D warnings
+          cargo test --manifest-path rust/Cargo.toml --workspace
       - run: npm run build
+      - name: Rust differential parity tests
+        shell: bash
+        run: |
+          cargo build --release --manifest-path rust/Cargo.toml --bin traqo-diff-cli
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            export TRAQO_BACKEND_PYTHON="$PWD/.venv-desktop/Scripts/python.exe"
+            export TRAQO_TEST_SERVER_BIN="$PWD/dist/backend/traqo-backend/traqo-backend.exe"
+            "$TRAQO_BACKEND_PYTHON" rust/tests/diff_core.py
+            "$TRAQO_BACKEND_PYTHON" rust/tests/diff_server.py
+          else
+            export TRAQO_BACKEND_PYTHON="$PWD/.venv-desktop/bin/python"
+            export TRAQO_TEST_SERVER_BIN="$PWD/dist/backend/traqo-backend/traqo-backend"
+            "$TRAQO_BACKEND_PYTHON" rust/tests/diff_core.py
+            "$TRAQO_BACKEND_PYTHON" rust/tests/diff_server.py
+          fi
       - name: Desktop end-to-end test (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run --auto-servernum npm run test:desktop
         env:
           TRAQO_TEST_NO_SANDBOX: '1'
+          TRAQO_RUST_BACKEND_BIN: '${{ github.workspace }}/dist/backend/traqo-backend/traqo-backend'
       - name: Desktop end-to-end test (Windows and macOS)
         if: runner.os != 'Linux'
         run: npm run test:desktop
+        env:
+          TRAQO_RUST_BACKEND_BIN: "${{ github.workspace }}/dist/backend/traqo-backend/traqo-backend${{ runner.os == 'Windows' && '.exe' || '' }}"
       - name: Package installer
         run: npx electron-builder --${{ runner.os == 'Windows' && 'win' || runner.os == 'macOS' && 'mac' || 'linux' }} --${{ matrix.arch }} --publish never
         env:

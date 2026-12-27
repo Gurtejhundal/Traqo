@@ -1,3 +1,4 @@
+import { StudyMenu } from '../components/Study'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
@@ -53,7 +54,7 @@ export default function Home() {
                     <h1 className="section-title">Your roadmaps</h1>
                     <p>Plans, checklists, study schedules, and project work in one quiet place.</p>
                 </div>
-                <Link to="/import" className="btn-primary hero-action"><Plus size={16} /> New</Link>
+                <StudyMenu />
             </header>
 
             {loading ? (

@@ -36,7 +36,7 @@ class Timeframe(Base):
         "Task",
         back_populates="timeframe",
         cascade="all, delete-orphan",
-        order_by="Task.id",
+        order_by=lambda: (Task.position.asc().nulls_last(), Task.id),
     )
 
 class Task(Base):
@@ -44,6 +44,7 @@ class Task(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     timeframe_id = Column(Integer, ForeignKey("timeframes.id", ondelete="CASCADE"), nullable=False)
+    position = Column(Integer, nullable=True)
     title = Column(Text, nullable=False)
     details = Column(String, nullable=True)
     is_done = Column(Boolean, nullable=False, default=False)

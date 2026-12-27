@@ -23,7 +23,7 @@ export default function TraqoLogo({ className = '' }) {
                 strokeLinecap="square"
                 strokeWidth="2.25"
             />
-            <circle cx="20" cy="19.25" r="1.75" fill="currentColor" />
+            <circle cx="20" cy="19.25" r="1.75" fill="var(--wine)" />
         </svg>
     )
 }

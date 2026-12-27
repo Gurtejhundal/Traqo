@@ -1,12 +1,15 @@
 import { useCallback, useDeferredValue, useMemo, useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import Rulebook from '../components/Rulebook'
 import axios from 'axios'
+import { studyAction } from '../studyClient'
 import {
     ArrowLeft,
     ArrowRight,
     Calendar,
     CheckCircle2,
     ChevronDown,
+    ChevronUp,
     ChevronLeft,
     ChevronRight,
     Circle,
@@ -438,6 +441,12 @@ export default function RoadmapView() {
     const resumeEntry = groupEntries.find(([, groupTasks]) => groupTasks.some((task) => !task.is_done)) || groupEntries[0]
     const resumeTask = resumeEntry?.[1].find((task) => !task.is_done) || resumeEntry?.[1][0]
     const resumeMeta = resumeEntry ? (groupMeta[resumeEntry[0]] || { timeframe: resumeEntry[0], roadmap: '' }) : null
+    const focusTask = groupedTasks[activeGroup]?.find(task => !task.is_done) || resumeTask
+    useEffect(() => {
+        const suggest = event => { event.detail.topic = focusTask?.is_done ? '' : focusTask?.title || '' }
+        window.addEventListener('traqo:topic', suggest)
+        return () => window.removeEventListener('traqo:topic', suggest)
+    }, [focusTask])
     const activeEntry =
         outline.byGroup[activeGroup] ||
         (visibleOutlineSections[0]?.entry || visibleOutlineSections[0]?.children[0]) ||
@@ -455,6 +464,38 @@ export default function RoadmapView() {
         return undefined
     }, [activeGroup, groupedTasks, groupNames])
 
+    const [savingOrder, setSavingOrder] = useState(false)
+    const moveTask = async (task, neighbor) => {
+        if (savingOrder || !neighbor || task.timeframe_id !== neighbor.timeframe_id) return
+        const swap = current => {
+            const from = current.findIndex(item => item.id === task.id)
+            const to = current.findIndex(item => item.id === neighbor.id)
+            if (from < 0 || to < 0) return current
+            const next = [...current]
+            next[from] = current[to]
+            next[to] = current[from]
+            return next
+        }
+        const ordered = swap(tasks).filter(item => item.timeframe_id === task.timeframe_id)
+        setSavingOrder(true)
+        setActionError('')
+        try {
+            await axios.put(`${API_URL}/timeframes/${task.timeframe_id}/tasks/order`,
+                ordered.map(item => item.id), { headers: authHeaders })
+            setTasks(swap)
+        } catch {
+            await fetchData()
+            setActionError('Could not save task order. Please try again.')
+        } finally {
+            setSavingOrder(false)
+        }
+    }
+
+    const saveStatus = async (taskId, isDone) => {
+        await axios.put(`${API_URL}/tasks/${taskId}/status`, { is_done: isDone }, { headers: authHeaders })
+        studyAction('task', { id: taskId, done: isDone })
+    }
+
     const toggleTask = async (taskId, currentStatus) => {
         if (pendingStatusTaskIdsRef.current.has(taskId)) return
         setActionError('')
@@ -463,11 +504,7 @@ export default function RoadmapView() {
             current.map((task) => (task.id === taskId ? { ...task, is_done: !currentStatus } : task))
         )
         try {
-            await axios.put(
-                `${API_URL}/tasks/${taskId}/status`,
-                { is_done: !currentStatus },
-                { headers: authHeaders }
-            )
+            await saveStatus(taskId, !currentStatus)
         } catch (error) {
             console.error('Failed to update task', error)
             setTasks((current) =>
@@ -491,11 +528,10 @@ export default function RoadmapView() {
         )
 
         try {
-            await Promise.all(groupTasks.map((task) => axios.put(
-                `${API_URL}/tasks/${task.id}/status`,
-                { is_done: isDone },
-                { headers: authHeaders },
-            )))
+            const changes = groupTasks.filter(task => task.is_done !== isDone)
+            const results = await Promise.allSettled(changes.map(task => saveStatus(task.id, isDone)))
+            const failure = results.find(result => result.status === 'rejected')
+            if (failure) throw failure.reason
         } catch (error) {
             console.error('Failed to update group status', error)
             await fetchData()
@@ -997,6 +1033,7 @@ export default function RoadmapView() {
                 </div>
 
                 <div className="header-right">
+                    <Rulebook name={roadmap.name} groups={groupEntries} meta={groupMeta}/>
                     <div className="export-menu-container" ref={exportMenuRef}>
                         <button
                             ref={exportTriggerRef}
@@ -1346,7 +1383,7 @@ export default function RoadmapView() {
                                                     No tasks in this section match the current search and status.
                                                 </div>
                                             )}
-                                            {groupTasks.map((task) => {
+                                            {groupTasks.map((task, index) => {
                                                 const isEditingTask = editingTaskId === task.id
                                                 return (
                                                     <div
@@ -1407,6 +1444,18 @@ export default function RoadmapView() {
                                                                     />
                                                                 </div>
                                                                 <div className="task-actions">
+                                                                    <button className="icon-btn" title="Move up"
+                                                                        aria-label={`Move up: ${task.title}`}
+                                                                        disabled={savingOrder || index === 0}
+                                                                        onClick={() => moveTask(task, groupTasks[index - 1])}>
+                                                                        <ChevronUp size={16} />
+                                                                    </button>
+                                                                    <button className="icon-btn" title="Move down"
+                                                                        aria-label={`Move down: ${task.title}`}
+                                                                        disabled={savingOrder || index === groupTasks.length - 1}
+                                                                        onClick={() => moveTask(task, groupTasks[index + 1])}>
+                                                                        <ChevronDown size={16} />
+                                                                    </button>
                                                                     <button
                                                                         className="icon-btn"
                                                                         onClick={() => startEditingTask(task)}

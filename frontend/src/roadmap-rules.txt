@@ -1,0 +1,16 @@
+Create a study roadmap I can paste into Traqo. Ask me for the topic, current level, available time per day and deadline if I have not supplied them. Once you have those answers, return only the roadmap.
+
+Use this format
+- Begin each section with a unique heading like "## Day 1 - Binary search". Keep numbering consecutive. Leave a blank line between sections.
+- Under each heading, write one actionable task per line starting with a hyphen and a space. Keep tasks on one line. Use plain text, with no sub-bullets, tables, checkboxes, code fences, intro or closing remarks.
+- Give each task a clear finish condition. Name the actual topic in each task so I can use it as a YouTube study topic. Keep the workload within my daily time budget. Include review and hands-on practice.
+- I will enter the roadmap name separately. Do not include an overall title.
+
+Example of the output format
+## Day 1 - Binary search
+- Trace binary search on a sorted list of eight numbers
+- Implement binary search and test a missing value
+
+## Day 2 - Search boundaries
+- Find the first occurrence of a repeated value using binary search
+- Explain why binary search stops when the search interval is empty

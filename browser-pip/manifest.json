@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Traqo · Pip",
+  "version": "1.2.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu59yGwXopoLx3n0Ra2OffX2wrtnrnIgS0UCct6j98ZsZvucGiomJelsObfarVJ1hthM8sG4+xzC4PM8rOzFR1GwBEzjD+6MB3NA5wCHkc/sOr5kqOOYYOo5OjyYBrYxi9qpkHufqcgBl8W1YcS3uiKbrMxX9rPF7S/adY89D/mvxXUesxQyCx/VecPdiGb+ZljFXPX4DTbYgUqEQ7RoXUF9fnRvPXm8BHZ4aB8Ye6c+gTCwZA5u2Sud4WwPlsF5lOHO+/JGehaOEyFq+Co52kBXYl2onDyoDDPLl5KSTXW/k+53OPbP33VB8WBJLk7EefvSuW4xjoTjB78HqIvGl5QIDAQAB",
+  "description": "Keep lectures open during Traqo focus. Warn on Shorts, Reels, sustained social feed scrolling and extended WhatsApp chats.",
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "https://www.youtube.com/*",
+    "https://m.youtube.com/*",
+    "https://youtube.com/*",
+    "https://www.instagram.com/*",
+    "https://instagram.com/*",
+    "https://web.whatsapp.com/*",
+    "https://www.tiktok.com/*",
+    "https://x.com/*",
+    "https://www.reddit.com/*",
+    "https://www.facebook.com/*",
+    "https://www.linkedin.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*",
+        "https://youtube.com/*",
+        "https://www.instagram.com/*",
+        "https://instagram.com/*",
+        "https://web.whatsapp.com/*",
+        "https://www.tiktok.com/*",
+        "https://x.com/*",
+        "https://www.reddit.com/*",
+        "https://www.facebook.com/*",
+        "https://www.linkedin.com/*"
+      ],
+      "js": [
+        "routes.js",
+        "watch.js"
+      ]
+    }
+  ]
+}

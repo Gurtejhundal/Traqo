@@ -1,7 +1,8 @@
+import Rulebook from '../components/Rulebook'
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import { AlertCircle, Check, FileText, FileUp, Upload, X } from 'lucide-react'
+import { AlertCircle, FileText, FileUp, Upload, X } from 'lucide-react'
 
 import { API_URL, LOCAL_USER_ID } from '../config'
 import { getApiErrorMessage } from '../utils/apiErrors'
@@ -139,11 +140,7 @@ export default function Import() {
                 <h1 className="section-title">Import a plan</h1>
                 <p className="form-intro">Traqo reads the document’s hierarchy before creating tasks. Supporting content stays attached as notes and metadata instead of becoming noise.</p>
 
-                <div className="import-capabilities" aria-label="Import behavior">
-                    <span><Check size={14} /> Headings become sections</span>
-                    <span><Check size={14} /> Table rows stay structured</span>
-                    <span><Check size={14} /> Notes, code, and revision rules stay contextual</span>
-                </div>
+                <Rulebook />
 
                 <div className="import-source-switch" role="tablist" aria-label="Roadmap import source">
                     <button

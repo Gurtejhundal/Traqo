@@ -1,6 +1,6 @@
 {
   "name": "traqo-desktop",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "A quiet, local-first roadmap workspace for Linux, Windows, and macOS.",
   "homepage": "https://github.com/Gurtejhundal/Traqu",
   "repository": { "type": "git", "url": "https://github.com/Gurtejhundal/Traqu.git" },
@@ -32,8 +32,9 @@
     "copyright": "Copyright © 2026 Gurtej Hundal",
     "electronDist": "node_modules/electron/dist",
     "directories": { "output": "release", "buildResources": "desktop/resources" },
-    "files": ["desktop/*.cjs", "desktop/*.html", "desktop/resources/icon.png", "!desktop/*.test.cjs"],
+    "files": ["desktop/*.cjs", "desktop/study.mjs", "desktop/*.html", "desktop/resources/icon.png", "!desktop/*.test.cjs"],
     "extraResources": [
+      { "from": "browser-pip", "to": "browser-pip" },
       { "from": "dist/backend", "to": "backend", "filter": ["**/*"] },
       { "from": "frontend/dist", "to": "frontend", "filter": ["**/*"] }
     ],

@@ -1,0 +1,93 @@
+.rulebook { width: min(610px, 94vw); }
+.rulebook > div { padding: 26px; }
+.rulebook p { margin: 10px 0 16px; color: var(--text-secondary); }
+.rulebook textarea { margin-bottom: 14px; font: 13px/1.5 monospace; }
+.rulebook span { margin-left: 12px; color: var(--wine); }
+.study-menu { justify-self: end; }
+.study-trigger { display: flex; align-items: center; gap: 6px; border: 0; color: var(--text); background: transparent; padding: 0 8px; font-size: 13px; font-weight: 600; }
+.pip { width: 96px; flex: none; overflow: visible; }
+.study-trigger .pip { width: 40px; }
+.study-trigger:hover .pip-head { transform: rotate(-6deg); }
+.study-trigger:active .pip-head { transform: translateY(3px); }
+.study-card { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; padding: 24px 30px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 36px; }
+.pip-copy { flex: 1 1 270px; min-width: 0; overflow-wrap: anywhere; }
+.pip-copy h2 { font-size: 21px; line-height: 1.2; letter-spacing: -.035em; }
+.pip-copy p, .pip-settings p { font-size: 13px; margin: 5px 0 14px; color: var(--text-secondary); }
+.study-topic { margin-bottom: 10px; font-size: 13px; }
+.focus-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.focus-controls select, .pip-settings select { min-height: 36px; padding: 6px 9px; border-radius: 6px; background: white; color: var(--text); border: 1px solid var(--border-strong); }
+.pip-progress { font-size: 13px; }
+.pip-progress span { display: block; font-size: 12px; }
+.pip-progress > div { display: flex; gap: 7px; margin-top: 10px; text-align: center; font-size: 11px; }
+.pip-progress i { margin-top: 4px; width: 24px; height: 24px; background: #ffffff0a; border: 1px solid var(--border-strong); border-radius: 50%; display: grid; place-items: center; }
+.pip-progress .won { color: white; background: var(--wine); border-color: var(--wine); }
+.pip-progress > div > div:last-child i { outline: 1px solid var(--wine); outline-offset: 2px; }
+.study-dialog { padding: 0; width: min(465px, 95vw); border: 0; border-radius: 18px; color: var(--text); }
+.study-dialog::backdrop { background: #00000044; }
+.study-dialog .dismiss { position: absolute; top: 10px; right: 10px; color: var(--wine); z-index: 1; }
+.study-dialog .study-card { margin: 0; gap: 14px; padding: 28px 24px; border: 0; border-radius: 0; }
+.study-dialog .pip { width: 86px; }
+.study-dialog .pip-copy { flex-basis: 250px; }
+.study-dialog .pip-copy h2 { padding-right: 16px; }
+.study-dialog .pip-progress { margin: auto; }
+.pip-settings { padding: 18px 24px; font-size: 13px; }
+.pip-settings summary, .pip-settings label { display: flex; gap: 9px; align-items: center; cursor: pointer; }
+.pip-settings summary { font-weight: 650; color: var(--wine); }
+.pip-settings label { margin: 10px 0; }
+.pip-settings input { min-height: 0; padding: 0; width: 16px; height: 16px; accent-color: var(--wine); flex: none; }
+.pip-settings fieldset { border: 0; margin: 16px 0 0; padding: 0; }
+.pip-settings legend { font-weight: 650; }
+.pip-apps { display: grid; grid-template-columns: 1fr 1fr; }
+.pip-apps label { margin: 5px 0; }
+.pet-window, .pet-window body, .pet-window #root {
+    background: transparent;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.floating-pip { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 10px; }
+.pet-handle { display: flex; padding: 0; border: 0; background: transparent; outline: none; }
+.pet-handle .pip { width: 105px; }
+.pip-time { color: #29161a; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; paint-order: stroke fill; -webkit-text-stroke: 1.5px #fff; user-select: none; }
+.pip-gaze { transform: translate(var(--look-x, 0px), var(--look-y, 0px)); transition: transform 100ms ease-out; }
+.pip-head, .pip-eyes, .pip-sign { transform-box: fill-box; transform-origin: center bottom; }
+.pip-eyes { animation: blink 5s ease-in-out infinite; transform-origin: center; }
+.pip-sleep .pip-head { transform: translateY(7px) rotate(5deg); }
+.pip-angry .pip-head { animation: shake .27s ease-in-out 6; }
+.pet-strike .pip-head { animation: shake .28s ease-in-out 6; }
+.pip-sign { animation: float-sign 1.8s ease-in-out 2; }
+@keyframes blink { 0%, 90%, 96%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.08); } }
+@keyframes shake { 25% { transform: rotate(4deg); } 75% { transform: rotate(-4deg); } }
+@keyframes float-sign { 50% { transform: translateY(-5px); } }
+@media (max-width: 640px) {
+    .study-card { padding: 18px; gap: 14px; justify-content: center; }
+    .study-card .pip { width: 78px; }
+    .pip-copy { text-align: center; }
+    .focus-controls { justify-content: center; }
+    .study-trigger { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pip * { animation: none !important; }
+}
+
+.hero-section .study-menu { margin-left: auto; align-self: center; }
+.home-page .hero-section { flex-direction: row; align-items: center; }
+.hero-section .study-trigger .pip { width: clamp(80px, 12vw, 128px); }
+.pet-handle { cursor: grab; touch-action: none; user-select: none; }
+.pet-handle:active { cursor: grabbing; }
+.pet-handle svg, .study-trigger svg { pointer-events: none; }
+.pip-dizzy .pip-head { animation: wobble .45s ease-in-out 4; }
+.pip-dizzy .pip-spirals path { transform-box: fill-box; transform-origin: center; animation: spin-eyes .7s linear 3; }
+@keyframes wobble { 25% { transform: rotate(11deg); } 75% { transform: rotate(-11deg); } }
+@keyframes spin-eyes { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: no-preference) {
+    .page-content > main, .study-dialog[open] { animation: settle-in .42s cubic-bezier(.2,1.36,.36,1); }
+    .app-container :is(button, .nav-link-container, .btn-secondary, .roadmap-row) {
+        transition: scale .26s cubic-bezier(.23,1.65,.44,1), background-color .16s, color .16s;
+    }
+    .app-container :is(button, .nav-link-container, .btn-secondary):active { scale: .96; }
+    .roadmap-row:hover { scale: 1.005; }
+    .pip-settings[open] > :not(summary) { animation: settle-in .32s cubic-bezier(.2,1.36,.36,1); }
+}
+@keyframes settle-in { from { opacity: .3; translate: 0 8px; scale: .99; } to { opacity: 1; translate: 0 0; scale: 1; } }

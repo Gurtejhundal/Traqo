@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Plus, Library } from 'lucide-react'
 import TraqoLogo from './TraqoLogo'
+import { StudyMenu } from './Study'
 
 export default function Navbar() {
     const location = useLocation()
@@ -42,7 +43,7 @@ export default function Navbar() {
                     })}
                 </nav>
 
-                <span className="local-status"><i aria-hidden="true" /> Local</span>
+                {location.pathname !== '/' && <StudyMenu />}
             </div>
         </header>
     )

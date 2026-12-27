@@ -44,7 +44,7 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
 
 Open a **successful build**, scroll to **Artifacts**, and download the build for your computer. Extract the artifact ZIP to find the installer. GitHub requires sign-in to download artifacts; builds are retained for 30 days.
 
-The installed app includes its Python engine and interface. You can use it offline without installing Python or Node.js. Builds are currently unsigned; signing and Apple notarization are not configured yet.
+The installed app bundles its native Rust engine, a focused PDF layout helper (`pdfplumber`), and the Pip companion interface. You can use it offline without installing Rust, Python, or Node.js. Builds are currently unsigned; signing and Apple notarization are not configured yet.
 
 ## See it in action
 
@@ -55,13 +55,13 @@ The installed app includes its Python engine and interface. You can use it offli
   </picture>
 </p>
 
-<p align="center"><sub>Real Electron captures · sample plans · no personal workspace data</sub></p>
+<p align="center"><sub>Real packaged Electron captures (v2.0.0 PNG screenshots below) · sample plans · no personal workspace data</sub></p>
 
 <table>
   <tr><th>Your plans, together</th><th>One section, in focus</th></tr>
   <tr>
-    <td valign="top"><a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" alt="Traqo library with three sample roadmaps and completion progress" width="460"></a></td>
-    <td valign="top"><a href="docs/screenshots/roadmap.png"><img src="docs/screenshots/roadmap.png" alt="A focused roadmap section with contents navigation, saved checkmarks, and progress" width="460"></a></td>
+    <td valign="top"><a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" alt="Traqo library with Pip companion, three sample roadmaps, and completion progress" width="460"></a></td>
+    <td valign="top"><a href="docs/screenshots/roadmap.png"><img src="docs/screenshots/roadmap.png" alt="A focused roadmap section with contents navigation, Continue roadmap button, saved checkmarks, and progress" width="460"></a></td>
   </tr>
 </table>
 
@@ -100,7 +100,7 @@ Native menus also provide clipboard actions, zoom, full-screen mode, and PDF/Wor
 
 ## Run from source
 
-For development, use **Node.js 24** and **Python 3.12**:
+For development, use **Node.js 24**, **Rust stable** (`rustfmt`, `clippy`), and **Python 3.12** (used for the `traqu-pdf-helper` sidecar and reference tests):
 
 ```bash
 npm ci
@@ -113,10 +113,11 @@ Build an installer for your current OS with `npm run dist`. Output goes into `re
 | Need the details? | Start here |
 | --- | --- |
 | Desktop architecture, builds, tests, and moving an existing database | [Desktop guide](docs/DESKTOP.md) |
+| Release notes, Rust migration benchmarks, and rollback steps | [Changelog](CHANGELOG.md) |
 | Run the web app and API separately, or use the Windows browser launcher | [Development guide](docs/DEVELOPMENT.md) |
 | Source and regeneration notes for these animations | [README media](docs/readme/README.md) |
 
-React + Vite for the workspace. FastAPI + SQLAlchemy for the import engine. SQLite for local data. Electron for the desktop shell.
+React + Vite for the workspace and Pip companion. Rust (`axum`, `tokio`, `rusqlite`) for the local desktop engine, with a focused `pdfplumber` sidecar (`traqu-pdf-helper`) for layout-aware PDF import. SQLite for local data. Electron for the desktop shell.
 
 <details>
 <summary>A few practical limits</summary>
@@ -124,7 +125,8 @@ React + Vite for the workspace. FastAPI + SQLAlchemy for the import engine. SQLi
 - PDFs need selectable text. Scanned image PDFs need OCR before import.
 - Traqo is a personal, single-user workspace. The local owner key is not multi-user authentication.
 - The desktop workspace starts separately from an existing web database; the [migration instructions](docs/DESKTOP.md#local-data-and-migration) explain how to preserve existing progress.
-- This version does not include cloud sync, automatic updates, or application-level database encryption.
+- `scripts/traqo_mcp.py` remains Python and requires `mcp>=1.20,<2` (run via `uv run scripts/traqo_mcp.py`).
+- This version does not include cloud sync, automatic updates, code signing, or application-level database encryption.
 
 </details>
 
