@@ -3,7 +3,7 @@ name: Desktop builds
 on:
   workflow_dispatch:
   push:
-    branches: ['feat/traqo-pip-rust-v2', 'codex/desktop-app']
+    branches: [main, 'feat/traqo-pip-rust-v2', 'codex/desktop-app']
   pull_request:
     branches: [main]
 

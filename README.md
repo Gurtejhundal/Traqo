@@ -34,7 +34,7 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
 
 ## Get the app
 
-> **Pre-release status:** `v2.0.0` is **not published yet**. The original `main` branch stays untouched until manual verification and approval. Test builds for all 5 desktop targets come from the `feat/traqo-pip-rust-v2` GitHub Actions workflow below.
+> **Pre-release status:** `v2.0.0` is **not tagged or released yet**. Test builds for all 5 desktop targets come from the `main` GitHub Actions workflow below (and prior `v1.8.2` history is preserved on `backup/main-v1.8.2`).
 
 | Your computer | Build target | Artifact contents |
 | --- | --- | --- |
@@ -44,9 +44,9 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
 | **Mac · Apple Silicon** | `Traqo-macOS-arm64` | `.dmg`, `.zip`, `SHA256SUMS.txt`, `build-manifest.json` |
 | **Mac · Intel** | `Traqo-macOS-x64` | `.dmg`, `.zip`, `SHA256SUMS.txt`, `build-manifest.json` |
 
-<p align="center"><a href="https://github.com/Gurtejhundal/Traqu/actions/workflows/desktop.yml?query=branch%3Afeat%2Ftraqo-pip-rust-v2"><b>↓ Open Traqo + Pip v2.0 CI builds</b></a></p>
+<p align="center"><a href="https://github.com/Gurtejhundal/Traqu/actions/workflows/desktop.yml?query=branch%3Amain"><b>↓ Open Traqo + Pip v2.0 CI builds</b></a></p>
 
-Open a **successful workflow run** on `feat/traqo-pip-rust-v2`, scroll to **Artifacts**, and download the archive for your computer. Extract the ZIP to find the installer and `SHA256SUMS.txt`. GitHub requires sign-in to download Actions artifacts; builds are retained for 30 days.
+Open a **successful workflow run** on `main`, scroll to **Artifacts**, and download the archive for your computer. Extract the ZIP to find the installer and `SHA256SUMS.txt`. GitHub requires sign-in to download Actions artifacts; builds are retained for 30 days.
 
 Installed apps bundle the native Rust server (`traqo-backend`), the read-only Rust MCP binary (`traqo-mcp`), the `pdfplumber` PDF helper (`traqu-pdf-helper`), the `browser-pip` extension, and the Electron workspace. You do not need Rust, Python, or Node.js installed. **All desktop builds are currently unsigned**; Windows Authenticode signing and Apple notarization are not configured yet.
 
