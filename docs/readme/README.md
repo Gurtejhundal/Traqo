@@ -17,14 +17,19 @@ upi://pay?pa=gurtejbir.29107@okhdfcbank&pn=Gurtejbir%20Singh&cu=INR
 
 The QR remains a separate static image, preserving its quiet zone and contrast. It is also a link to the full-resolution PNG.
 
-To regenerate the original motion artwork, install the root development dependencies, Playwright's Chromium, and `ffmpeg`:
+To regenerate the vector motion artwork without `ffmpeg` (using Electron's Chromium + Pillow):
 
 ```bash
-npm ci
-npx playwright install chromium
-node scripts/render-readme.cjs
+node scripts/render-readme-pillow.cjs
 ```
 
-Alternatively, set `CHROMIUM_PATH` to an installed Chrome/Chromium executable. The script writes the GIFs and still PNGs into this folder and removes its temporary frame sequences. It does not touch the payment QR or desktop screenshots.
+To regenerate the real packaged desktop walkthrough GIF and screenshots:
+
+```bash
+node scripts/capture-showcase.cjs
+.venv-desktop/Scripts/python.exe scripts/encode-gifs.py demo
+```
+
+The original `ffmpeg`-based scripts (`scripts/render-readme.cjs` and `scripts/make-demo.cjs`) remain available too. Neither touches `upi-qr.png`.
 
 The README uses `<picture>` sources for `prefers-reduced-motion: reduce`. If a viewer does not apply that media preference, the still PNGs remain available here as direct alternatives.

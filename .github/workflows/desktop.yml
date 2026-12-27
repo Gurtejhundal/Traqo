@@ -3,8 +3,7 @@ name: Desktop builds
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'codex/desktop-app']
-    tags: ['v*']
+    branches: ['feat/traqo-pip-rust-v2', 'codex/desktop-app']
   pull_request:
     branches: [main]
 
@@ -20,6 +19,7 @@ jobs:
         include:
           - { name: Linux x64, os: ubuntu-22.04, arch: x64 }
           - { name: Windows x64, os: windows-latest, arch: x64 }
+          - { name: Windows ARM64, os: windows-11-arm, arch: arm64 }
           - { name: macOS Apple Silicon, os: macos-15, arch: arm64 }
           - { name: macOS Intel, os: macos-15-intel, arch: x64 }
     runs-on: ${{ matrix.os }}
@@ -75,14 +75,15 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then
             export TRAQO_BACKEND_PYTHON="$PWD/.venv-desktop/Scripts/python.exe"
             export TRAQO_TEST_SERVER_BIN="$PWD/dist/backend/traqo-backend/traqo-backend.exe"
-            "$TRAQO_BACKEND_PYTHON" rust/tests/diff_core.py
-            "$TRAQO_BACKEND_PYTHON" rust/tests/diff_server.py
+            export TRAQO_TEST_MCP_BIN="$PWD/dist/backend/traqo-backend/traqo-mcp.exe"
           else
             export TRAQO_BACKEND_PYTHON="$PWD/.venv-desktop/bin/python"
             export TRAQO_TEST_SERVER_BIN="$PWD/dist/backend/traqo-backend/traqo-backend"
-            "$TRAQO_BACKEND_PYTHON" rust/tests/diff_core.py
-            "$TRAQO_BACKEND_PYTHON" rust/tests/diff_server.py
+            export TRAQO_TEST_MCP_BIN="$PWD/dist/backend/traqo-backend/traqo-mcp"
           fi
+          "$TRAQO_BACKEND_PYTHON" rust/tests/diff_core.py
+          "$TRAQO_BACKEND_PYTHON" rust/tests/diff_server.py
+          "$TRAQO_BACKEND_PYTHON" rust/tests/diff_mcp.py --rust-only
       - name: Desktop end-to-end test (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run --auto-servernum npm run test:desktop
@@ -108,12 +109,20 @@ jobs:
         if: runner.os == 'Windows'
         run: npm run test:desktop
         env:
-          TRAQO_TEST_EXECUTABLE: '${{ github.workspace }}/release/win-unpacked/Traqo.exe'
+          TRAQO_TEST_EXECUTABLE: "${{ github.workspace }}/release/win-${{ matrix.arch == 'arm64' && 'arm64-' || '' }}unpacked/Traqo.exe"
       - name: Test packaged app (macOS)
         if: runner.os == 'macOS'
         run: npm run test:desktop
         env:
           TRAQO_TEST_EXECUTABLE: "${{ github.workspace }}/release/${{ matrix.arch == 'arm64' && 'mac-arm64' || 'mac' }}/Traqo.app/Contents/MacOS/Traqo"
+      - name: Generate SHA-256 checksums and build manifest
+        shell: bash
+        run: |
+          cd release
+          sha256sum *.AppImage *.deb *.exe *.dmg *.zip 2>/dev/null > SHA256SUMS.txt || true
+          test -s SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          node -e "const fs=require('fs'),os=require('os'); const files=fs.readdirSync('.').filter(f=>/\.(AppImage|deb|exe|dmg|zip)$/i.test(f)).sort().map(f=>({name:f,bytes:fs.statSync(f).size})); fs.writeFileSync('build-manifest.json', JSON.stringify({target:'${{ matrix.name }}',os:'${{ runner.os }}',arch:'${{ matrix.arch }}',commit:'${{ github.sha }}',version:JSON.parse(fs.readFileSync('../package.json','utf8')).version,signed:false,files},null,2));"
       - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
@@ -124,6 +133,8 @@ jobs:
             release/*.exe
             release/*.dmg
             release/*.zip
+            release/SHA256SUMS.txt
+            release/build-manifest.json
           if-no-files-found: error
           retention-days: 30
       - name: Upload diagnostics on failure

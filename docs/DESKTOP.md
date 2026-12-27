@@ -87,7 +87,7 @@ npm run pack     # Unpacked desktop app in release/
 npm run dist     # Installers in release/
 ```
 
-Build on the target OS and CPU architecture. Rust binaries and the `pdfplumber`/`pypdfium2` sidecar are built natively per runner. The workflow uses Ubuntu 22.04 x64, Windows x64, macOS arm64, and macOS Intel runners. Linux builds made on a newer local distribution may require newer system libraries than the Ubuntu-built artifacts.
+Build on the target OS and CPU architecture. Rust binaries (`traqo-backend`, `traqo-mcp`) and the `pdfplumber`/`pypdfium2` sidecar are built natively per runner. The workflow builds all 5 desktop targets: Ubuntu 22.04 x64, Windows x64, Windows ARM64 (`windows-11-arm`), macOS arm64, and macOS Intel. Linux builds made on a newer local distribution may require newer system libraries than the Ubuntu-built artifacts.
 
 Installer output follows `Traqo-2.0.0-<os>-<arch>.<ext>`. macOS DMG and ZIP artifacts are separate for Apple Silicon and Intel. Linux builds provide AppImage and `.deb`; Windows builds provide an NSIS installer. Binary resources and `browser-pip` live outside the ASAR archive using [electron-builder extraResources](https://www.electron.build/docs/contents/).
 

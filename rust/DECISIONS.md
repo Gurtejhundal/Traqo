@@ -26,14 +26,15 @@ Status: accepted
 
 ## ADR-004: Lean Pure-Rust Engine + `pdfplumber` Sidecar
 Status: accepted
-- Workspace `rust/` (129 locked crates, `[profile.release] strip = true`):
+- Workspace `rust/` (129 locked crates, zero new crates added for `traqo-mcp`, `[profile.release] strip = true`):
   - `traqo-core`: exact port of pure `Traqo` `roadmap_parser.py`, `models.py` (`MAX_IMPORT_TASKS = 10_000`), and `_extract_docx_text`.
   - `traqo-server`: `axum` 0.8 + `rusqlite` 0.32 (`bundled`, `backup`) + `tokio` implementing the 24 routes, legacy column migrations, daily pre-startup SQLite backup snapshots, `#8` task reordering, `X-Traqo-Desktop-Token`, `TrustedHost` `127.0.0.1`, CSP (allowing `/pip/*.wav`), `/api/` alias, SPA fallback, stdin-EOF shutdown, and `{"event":"listening","port":...}` startup protocol.
+  - `traqo-mcp`: zero-extra-dep pure-Rust stdio JSON-RPC MCP server (`3.14 MB` release binary on Windows x64) mirroring `scripts/traqo_mcp.py` byte-for-byte (`9/9` checks in `rust/tests/diff_mcp.py`). `scripts/traqo_mcp.py` stays as reference oracle.
 - `backend/pdf_cli.py` (packaged as `dist/backend/traqu-pdf-helper/traqu-pdf-helper(.exe)` via PyInstaller) preserves exact `pdfplumber`/`pypdfium2` layout-aware PDF extraction without regressing visual tables or document fidelity. See `rust/research/pdfplumber.md`.
 
 ## ADR-005: Desktop Shell Evaluation (Electron 45 Retained)
 Status: accepted
-- Retain **Electron 45.2.1** rather than switching to Tauri 2: this host lacks MSVC Build Tools and WebKitGTK/macOS verification runners, and the pure `Traqo + Pip` companion relies on Electron window/overlay behavior, `contextBridge` preload, native menus, download interception, and consistent Chromium rendering.
+- Retain **Electron 45.2.1** rather than switching to Tauri 2: see full API-by-API evaluation in `rust/research/tauri-evaluation.md` (header token injection outside renderer, `will-download`, transparent floating Pip window + `showInactive()`, global cursor gaze, 180 s system idle pause, autoplay policy, 3-engine WebView differences, and lack of MSVC Build Tools / WebKitGTK locally).
 
 ## ADR-006: Permissive Crate Licensing Only
 Status: accepted

@@ -14,7 +14,10 @@ All notable changes to Traqo Desktop are documented here.
   - 10×40-task import latency: `409.4 ms` → `144.7 ms`
 - Layout-aware PDF import (`pdfplumber` / `pypdfium2`) is preserved via a focused `traqu-pdf-helper` sidecar (`backend/pdf_cli.py`) invoked over UTF-8 stdin/stdout JSON so document fidelity stays identical.
 - Added `TRAQO_RUST_BACKEND_BIN` support in `desktop/backend.cjs` for testing source Electron builds against a compiled `traqo-server` binary.
-- Updated `.github/workflows/desktop.yml` to build and test the Rust workspace (`cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, `diff_core.py`, `diff_server.py`) before packaging installers on Linux x64, Windows x64, macOS arm64, and macOS Intel.
+- Ported the read-only stdio MCP server (`scripts/traqo_mcp.py`) to a zero-extra-dependency native Rust binary (`traqo-mcp`, `3.14 MB` on Windows x64) verified 9/9 byte-for-byte against `uv run scripts/traqo_mcp.py` (`rust/tests/diff_mcp.py`). `scripts/traqo_mcp.py` remains as reference oracle.
+- Added `rust/research/tauri-evaluation.md` (retaining Electron 45.2.1 for v2.0.0 parity) and `rust/research/obligations-report.md` (honest `rust-anything obligations --check` standing: `338` uncovered + `5` unattested families, `0` waived/attested).
+- Refreshed README hero/flow/support artwork (wine `#500b1b` accent + Pip/Rust messaging) and captured fresh real packaged `Traqo.exe` v2.0.0 screenshots (`library.png`, `import.png`, `roadmap.png`, `pip-focus.png`, `rulebook.png`) and animated walkthrough (`desktop-demo.gif`) via `scripts/capture-showcase.cjs`, `scripts/render-readme-pillow.cjs`, and `scripts/encode-gifs.py`.
+- Updated `.github/workflows/desktop.yml` to build and test the Rust workspace (`cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, `diff_core.py`, `diff_server.py`, `traqo-mcp` smoke check), generate `SHA256SUMS.txt` and `build-manifest.json`, and package all **5 desktop targets** (Linux x64, Windows x64, Windows ARM64 via `windows-11-arm`, macOS arm64, macOS Intel) without touching `main` or auto-publishing a release.
 - Bumped package version to `2.0.0` while preserving `name: "traqo-desktop"`, `appId: "io.github.gurtejhundal.traqo"`, `productName: "Traqo"`, `artifactName: "Traqo-${version}-${os}-${arch}.${ext}"`, and `%APPDATA%\Traqo` user-data paths.
 
 ### Preserved Unchanged

@@ -15,6 +15,7 @@ ADRs: `rust/DECISIONS.md`
 | HTTP API (24 routes) | `backend/main.py` | `traqo-server::routes` | done | `diff_server.py` + Electron E2E (source & packaged) |
 | Desktop host & security | `backend/desktop_server.py` | `traqo-server::main` | done | token/Host/CSP/SPA/`/pip/*.wav`/stdin-EOF + Electron E2E |
 | Layout-aware PDF import | `backend/pdf_importer.py` | `backend/pdf_cli.py` → `traqu-pdf-helper` sidecar | bridge retained | Exact `pdfplumber`/`pypdfium2` parity (`rust/research/pdfplumber.md`) |
-| Read-only MCP server | `scripts/traqo_mcp.py` | Retained (Python, `uv` PEP 723 `mcp>=1.20,<2`) | retained | Real stdio JSON-RPC test via `uv run` |
+| Read-only MCP server | `scripts/traqo_mcp.py` | `rust/traqo-mcp` → `traqo-mcp(.exe)` | done | `cargo test` 3/3 + `diff_mcp.py` 9/9 byte-for-byte vs `uv run scripts/traqo_mcp.py` |
 | Pip companion & focus | `desktop/*.{cjs,mjs}`, `browser-pip/*`, `frontend/src/*` | Retained unchanged (Electron 45 / JS / React / CSS / WAV) | untouched | `npm test` 13/13, frontend 21/21, Electron E2E |
-| Desktop shell | `desktop/` (Electron 45.2.1) | Tauri 2 evaluated, Electron retained | retained | ADR-005 |
+| Desktop shell | `desktop/` (Electron 45.2.1) | Tauri 2 evaluated (`rust/research/tauri-evaluation.md`) | retained Electron | ADR-005: avoids header/download/WebView/autoplay regressions |
+| Verification obligations | `backend/` | `rust/research/obligations-report.md` | open (user decision) | `338` uncovered + `5` unattested families; `0` waived/attested |
