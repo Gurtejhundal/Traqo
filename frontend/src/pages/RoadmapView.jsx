@@ -8,6 +8,7 @@ import {
     ArrowRight,
     Calendar,
     CheckCircle2,
+    ChevronUp,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
@@ -471,6 +472,33 @@ export default function RoadmapView() {
         }
         return undefined
     }, [activeGroup, groupedTasks, groupNames, dailyPlan])
+
+    const [savingOrder, setSavingOrder] = useState(false)
+    const moveTask = async (task, neighbor) => {
+        if (savingOrder || !neighbor || task.timeframe_id !== neighbor.timeframe_id) return
+        const swap = current => {
+            const from = current.findIndex(item => item.id === task.id)
+            const to = current.findIndex(item => item.id === neighbor.id)
+            if (from < 0 || to < 0) return current
+            const next = [...current]
+            next[from] = current[to]
+            next[to] = current[from]
+            return next
+        }
+        const ordered = swap(tasks).filter(item => item.timeframe_id === task.timeframe_id)
+        setSavingOrder(true)
+        setActionError('')
+        try {
+            await axios.put(`${API_URL}/timeframes/${task.timeframe_id}/tasks/order`,
+                ordered.map(item => item.id), { headers: authHeaders })
+            setTasks(swap)
+        } catch {
+            await fetchData()
+            setActionError('Could not save task order. Please try again.')
+        } finally {
+            setSavingOrder(false)
+        }
+    }
 
     const toggleTask = async (taskId, currentStatus) => {
         if (pendingStatusTaskIdsRef.current.has(taskId)) return
@@ -1340,7 +1368,7 @@ export default function RoadmapView() {
                                                     No tasks in this section match the current search and status.
                                                 </div>
                                             )}
-                                            {groupTasks.map((task) => {
+                                            {groupTasks.map((task, index) => {
                                                 const isEditingTask = editingTaskId === task.id
                                                 return (
                                                     <div
@@ -1401,6 +1429,18 @@ export default function RoadmapView() {
                                                                     />
                                                                 </div>
                                                                 <div className="task-actions">
+                                                                    <button className="icon-btn" title="Move up"
+                                                                        aria-label={`Move up: ${task.title}`}
+                                                                        disabled={savingOrder || index === 0}
+                                                                        onClick={() => moveTask(task, groupTasks[index - 1])}>
+                                                                        <ChevronUp size={16} />
+                                                                    </button>
+                                                                    <button className="icon-btn" title="Move down"
+                                                                        aria-label={`Move down: ${task.title}`}
+                                                                        disabled={savingOrder || index === groupTasks.length - 1}
+                                                                        onClick={() => moveTask(task, groupTasks[index + 1])}>
+                                                                        <ChevronDown size={16} />
+                                                                    </button>
                                                                     <button
                                                                         className="icon-btn"
                                                                         onClick={() => startEditingTask(task)}

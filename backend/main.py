@@ -943,6 +943,16 @@ def get_roadmap_tasks(roadmap_id: int, user_id: str = Depends(get_current_user))
     return db.get_tasks(roadmap_id, user_id)
 
 
+@app.put("/timeframes/{timeframe_id}/tasks/order")
+def reorder_tasks(timeframe_id: int, task_ids: List[int], user_id: str = Depends(get_current_user)):
+    result = db.reorder_tasks(timeframe_id, task_ids, user_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Timeframe not found")
+    if not result:
+        raise HTTPException(status_code=409, detail="Task list changed. Refresh and try again.")
+    return {"message": "Task order saved"}
+
+
 @app.get("/tasks/{task_id}/blocks")
 def get_task_blocks(task_id: int, user_id: str = Depends(get_current_user)):
     blocks = db.get_task_blocks(task_id, user_id)

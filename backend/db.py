@@ -903,6 +903,25 @@ def create_task(
         db.close()
 
 
+def reorder_tasks(timeframe_id: int, task_ids: List[int], user_id: str):
+    with SessionLocal.begin() as db:
+        timeframe = (
+            db.query(models.Timeframe)
+            .join(models.Roadmap)
+            .filter(models.Timeframe.id == timeframe_id, models.Roadmap.user_id == user_id)
+            .with_for_update()
+            .first()
+        )
+        if not timeframe:
+            return None
+        tasks = {task.id: task for task in timeframe.tasks}
+        if len(tasks) != len(task_ids) or set(task_ids) != tasks.keys():
+            return False
+        for position, task_id in enumerate(task_ids):
+            tasks[task_id].position = position
+        return True
+
+
 def update_task_status(task_id: int, is_done: bool, user_id: str, timezone=None) -> bool:
     db = SessionLocal()
     try:

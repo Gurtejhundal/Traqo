@@ -53,6 +53,28 @@ def test_create_roadmap_from_text():
     assert len(tasks.json()) == 2
 
 
+def test_reorder_within_day_preserves_progress_and_appends_new_tasks():
+    plan = client.post("/roadmaps", headers=headers, json={
+        "name": f"Order {time.time()}",
+        "text": "Day 1\n- Read chapter\n- Review notes\nDay 2\n- Take quiz",
+    }).json()
+    url = f"/roadmaps/{plan['id']}/tasks"
+    first, second, other = client.get(url, headers=headers).json()
+    day = first["timeframe_id"]
+    order = f"/timeframes/{day}/tasks/order"
+    client.put(f"/tasks/{second['id']}/status", headers=headers, json={"is_done": True, "timezone": "UTC"}).raise_for_status()
+    ids = [second["id"], first["id"]]
+    assert client.put(order, headers={"X-Local-User-Id": "another"}, json=ids).status_code == 404
+    assert client.put(order, headers=headers, json=[first["id"], other["id"]]).status_code == 409
+    client.put(order, headers=headers, json=ids).raise_for_status()
+    added = client.post("/tasks", headers=headers, json={
+        "roadmap_id": plan["id"], "timeframe_id": day, "title": "Recap",
+    }).json()
+    tasks = client.get(url, headers=headers).json()
+    assert [task["id"] for task in tasks] == [*ids, added["id"], other["id"]]
+    assert tasks[0]["is_done"]
+
+
 def test_import_text_file():
     name = f"File Roadmap {time.time()}"
     files = {"file": ("roadmap.md", b"Phase 1: Setup\n- Install tooling\n- Create repo", "text/markdown")}
