@@ -34,19 +34,18 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
 
 ## Get the app
 
-> **Pre-release status:** `v2.0.0` is **not tagged or released yet**. Test builds for all 5 desktop targets come from the `main` GitHub Actions workflow below (and prior `v1.8.2` history is preserved on `backup/main-v1.8.2`).
+> **Latest release:** [`v2.0.0` — Traqo 2.0 — Meet Pip](https://github.com/Gurtejhundal/Traqu/releases/tag/v2.0.0). Previous `v1.8.2` history and Android/Qu line remain preserved on `backup/main-v1.8.2` and the `v1.8.2` / `android-v1.8.2` releases.
 
-| Your computer | Build target | Artifact contents |
-| --- | --- | --- |
-| **Linux x64** | `Traqo-Linux-x64` | `.AppImage` (portable), `.deb` (Debian/Ubuntu), `SHA256SUMS.txt`, `build-manifest.json` |
-| **Windows x64** | `Traqo-Windows-x64` | Setup `.exe` (with install-location chooser), `SHA256SUMS.txt`, `build-manifest.json` |
-| **Windows ARM64** | `Traqo-Windows-arm64` | Native ARM64 Setup `.exe`, `SHA256SUMS.txt`, `build-manifest.json` |
-| **Mac · Apple Silicon** | `Traqo-macOS-arm64` | `.dmg`, `.zip`, `SHA256SUMS.txt`, `build-manifest.json` |
-| **Mac · Intel** | `Traqo-macOS-x64` | `.dmg`, `.zip`, `SHA256SUMS.txt`, `build-manifest.json` |
+| Your computer | Direct download |
+| --- | --- |
+| **Windows x64** | [Traqo-2.0.0-win-x64.exe](https://github.com/Gurtejhundal/Traqu/releases/download/v2.0.0/Traqo-2.0.0-win-x64.exe) |
+| **Windows ARM64** | [Traqo-2.0.0-win-arm64.exe](https://github.com/Gurtejhundal/Traqu/releases/download/v2.0.0/Traqo-2.0.0-win-arm64.exe) |
+| **Mac · Apple Silicon** | [Traqo-2.0.0-mac-arm64.dmg](https://github.com/Gurtejhundal/Traqu/releases/download/v2.0.0/Traqo-2.0.0-mac-arm64.dmg) · [ZIP](https://github.com/Gurtejhundal/Traqu/releases/download/v2.0.0/Traqo-2.0.0-mac-arm64.zip) |
+| **Mac · Intel** | [Traqo-2.0.0-mac-x64.dmg](https://github.com/Gurtejhundal/Traqu/releases/download/v2.0.0/Traqo-2.0.0-mac-x64.dmg) · [ZIP](https://github.com/Gurtejhundal/Traqu/releases/download/v2.0.0/Traqo-2.0.0-mac-x64.zip) |
+| **Linux x64** | [Traqo-2.0.0-linux-x86_64.AppImage](https://github.com/Gurtejhundal/Traqu/releases/download/v2.0.0/Traqo-2.0.0-linux-x86_64.AppImage) · [.deb](https://github.com/Gurtejhundal/Traqu/releases/download/v2.0.0/Traqo-2.0.0-linux-amd64.deb) |
+| **Checksums** | [SHA256SUMS.txt](https://github.com/Gurtejhundal/Traqu/releases/download/v2.0.0/SHA256SUMS.txt) |
 
-<p align="center"><a href="https://github.com/Gurtejhundal/Traqu/actions/workflows/desktop.yml?query=branch%3Amain"><b>↓ Open Traqo + Pip v2.0 CI builds</b></a></p>
-
-Open a **successful workflow run** on `main`, scroll to **Artifacts**, and download the archive for your computer. Extract the ZIP to find the installer and `SHA256SUMS.txt`. GitHub requires sign-in to download Actions artifacts; builds are retained for 30 days.
+<p align="center"><a href="https://github.com/Gurtejhundal/Traqu/releases/latest"><b>↓ Open latest release (v2.0.0)</b></a></p>
 
 Installed apps bundle the native Rust server (`traqo-backend`), the read-only Rust MCP binary (`traqo-mcp`), the `pdfplumber` PDF helper (`traqu-pdf-helper`), the `browser-pip` extension, and the Electron workspace. You do not need Rust, Python, or Node.js installed. **All desktop builds are currently unsigned**; Windows Authenticode signing and Apple notarization are not configured yet.
 
