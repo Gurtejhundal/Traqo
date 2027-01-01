@@ -1,5 +1,6 @@
 import TaskGrip from '../components/TaskGrip'
 import { schedule, localDay, weekGroups } from '../utils/schedule'
+import { computeStackTarget, stackCardStyle } from '../utils/scrollStack'
 import { DateContents, CarryCard, DayPreview } from '../components/DateContents'
 import { useCallback, useDeferredValue, useMemo, useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
@@ -242,6 +243,7 @@ export default function RoadmapView() {
     const [savingTaskId, setSavingTaskId] = useState(null)
     const [isSavingName, setIsSavingName] = useState(false)
     const roadmapRef = useRef(null)
+    const overviewStackRef = useRef(null)
     const tocPanelRef = useRef(null)
     const tocTriggerRef = useRef(null)
     const exportMenuRef = useRef(null)
@@ -474,6 +476,100 @@ export default function RoadmapView() {
         window.addEventListener('traqo:topic', suggest)
         return () => window.removeEventListener('traqo:topic', suggest)
     }, [focusTask])
+    useEffect(() => {
+        if (viewMode !== 'overview') return undefined
+        const container = overviewStackRef.current
+        if (!container) return undefined
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const cards = () => Array.from(container.querySelectorAll(':scope > .week-overview-group, :scope > .section-overview-card'))
+        const clear = () => {
+            container.removeAttribute('data-stack-active')
+            for (const el of cards()) {
+                el.style.transform = ''
+                el.style.opacity = ''
+                el.style.zIndex = ''
+                el.style.pointerEvents = ''
+            }
+        }
+        if (prefersReduced || deferredSearchTerm.trim()) {
+            clear()
+            return undefined
+        }
+
+        let current = computeStackTarget(window.scrollY, 0, 260)
+        let target = current
+        let velocity = 0
+        let raf = 0
+        let lastTime = performance.now()
+        let focused = false
+
+        const canStack = () => cards().length > 3 && document.documentElement.scrollHeight - window.innerHeight >= 180
+
+        const render = () => {
+            const list = cards()
+            if (!canStack()) {
+                clear()
+                return
+            }
+            const active = current < 0.995
+            if (active) container.setAttribute('data-stack-active', 'true')
+            else container.removeAttribute('data-stack-active')
+            list.forEach((el, idx) => {
+                const { y, scale, opacity, zIndex } = stackCardStyle(idx, current, list.length)
+                el.style.transform = Math.abs(y) < 0.1 && Math.abs(scale - 1) < 0.001 ? '' : `translate3d(0, ${y}px, 0) scale(${scale})`
+                el.style.opacity = opacity >= 0.999 ? '' : String(opacity)
+                el.style.zIndex = active ? String(zIndex) : ''
+                el.style.pointerEvents = active && opacity < 0.12 ? 'none' : ''
+            })
+        }
+
+        const step = (now) => {
+            const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000))
+            lastTime = now
+            // Slightly underdamped spring gives reversible momentum and subtle overshoot on settle.
+            const stiffness = 190
+            const damping = 23
+            velocity += ((target - current) * stiffness - velocity * damping) * dt
+            current += velocity * dt
+            if (Math.abs(target - current) < 0.002 && Math.abs(velocity) < 0.002) {
+                current = target
+                velocity = 0
+                raf = 0
+            } else {
+                raf = window.requestAnimationFrame(step)
+            }
+            render()
+        }
+
+        const kick = () => {
+            if (!raf) {
+                lastTime = performance.now()
+                raf = window.requestAnimationFrame(step)
+            }
+        }
+        const onScroll = () => {
+            target = focused ? 1 : computeStackTarget(window.scrollY, 0, 260)
+            kick()
+        }
+        const onFocusIn = () => {
+            focused = true
+            target = 1
+            kick()
+        }
+
+        render()
+        window.addEventListener('scroll', onScroll, { passive: true })
+        window.addEventListener('resize', onScroll, { passive: true })
+        container.addEventListener('focusin', onFocusIn)
+        return () => {
+            if (raf) window.cancelAnimationFrame(raf)
+            window.removeEventListener('scroll', onScroll)
+            window.removeEventListener('resize', onScroll)
+            container.removeEventListener('focusin', onFocusIn)
+            clear()
+        }
+    }, [deferredSearchTerm, viewMode, visibleOverviewRoots.length])
+
     const activeEntry = activeGroup ? outline.byGroup[activeGroup] : null
 
     const [savingOrder, setSavingOrder] = useState(false)
@@ -1317,7 +1413,7 @@ export default function RoadmapView() {
                                                 </button>
                                             )
                                         }
-                                        if (!plan) return <div className="section-grid">{root.groups.map(renderCard)}</div>
+                                        if (!plan) return <div className="section-grid stack-list" ref={overviewStackRef}>{root.groups.map(renderCard)}</div>
                                         const weeks = weekGroups(root.groups.map(([group, matchingTasks]) => ({
                                             group,
                                             title: (groupMeta[group] || { timeframe: group }).timeframe,
@@ -1325,9 +1421,9 @@ export default function RoadmapView() {
                                             tasks: groupedTasks[group] || [],
                                             matchingTasks,
                                         })))
-                                        if (!weeks.some((w) => w.title)) return <div className="section-grid">{root.groups.map(renderCard)}</div>
+                                        if (!weeks.some((w) => w.title)) return <div className="section-grid stack-list" ref={overviewStackRef}>{root.groups.map(renderCard)}</div>
                                         return (
-                                            <div className="section-grid">
+                                            <div className="section-grid stack-list" ref={overviewStackRef}>
                                                 {weeks.map((week) => {
                                                     if (!week.title) return week.days.map((d) => renderCard([d.group, d.matchingTasks]))
                                                     const hasToday = week.days.some((d) => d.date === today)

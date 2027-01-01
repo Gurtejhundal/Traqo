@@ -2,6 +2,21 @@
 
 All notable changes to Traqo Desktop are documented here.
 
+## 2.3.0 — Overview Scroll Stack, Squircle Curvature & Apple Typography
+
+### Added
+- **iOS lock-screen scroll stack (Overview):** Scroll-linked, reversible, interruptible, damped-spring notification stack for Overview section/week lists (`frontend/src/utils/scrollStack.js`, `scrollStack.test.js`, `RoadmapView.jsx`), respecting `prefers-reduced-motion`, active search, keyboard focus, and short lists.
+- **Continuous squircle corners:** Added concentric `--radius-*` tokens and native CSS `corner-shape: squircle` across cards, dialogs, menus, segmented controls, buttons, inputs, sidebar items, drag cards, and checkboxes, with an SVG superellipse `clip-path` fallback for `.custom-checkbox` when unsupported.
+- **Apple-inspired typography:** Native SF Pro system font stack with Inter fallback, optical sizing, antialiased rendering, 4-level adaptive opacity hierarchy (`--text`, `--text-secondary`, `--text-muted`, `--text-quaternary`), tighter heading tracking, and tabular numerals.
+
+### Fixed
+- **Edit page Back button:** Added `justify-self: start` on `.edit-header > .btn-secondary` and `gap: 16px` on `.edit-header` so `← Back` no longer stretches into the `Edit roadmap` heading.
+- **Past (N) sidebar alignment:** Wrapped `Past ({past.length})` in `<span>` inside `DateContents.jsx` so it sits flush next to its chevron like week headings.
+- **Volume-preserving elastic press:** Replaced the duplicate `scale` rule in `study.css` and tuned `:active` squash-and-stretch transforms (`sx * sy ≈ 1`) with controlled spring overshoot recovery.
+
+### Changed
+- Bumped package, lockfile, and Rust workspace versions to `2.3.0`.
+
 ## 2.2.0 — Week Tree Navigation, Smooth Drag, Pip Drift Fix & Liquid Glass Motion
 
 ### Added

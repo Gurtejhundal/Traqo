@@ -50,7 +50,7 @@
 .toc-list summary > span { margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toc-list summary > small { color: var(--text-muted); font-size: 10px; font-weight: 600; flex: none; }
 .toc-list summary:hover { background: var(--hover); }
-.toc-list summary:active { transform: scale(0.985, 0.96); }
+.toc-list summary:active { transform: scale(1.016, 0.984); }
 .toc-week.is-current-week > summary { color: var(--wine); background: var(--wine-soft); }
 .toc-week.is-current-week > summary::before { border-color: var(--wine); }
 .toc-week-items {

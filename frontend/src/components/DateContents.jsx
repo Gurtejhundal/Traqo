@@ -39,7 +39,7 @@ export function DateContents({ plan, today, active, open, search }) {
     })
     return <>
         {!!past.length && <details key={`past:${query}`} className="toc-past" open={!!query || past.some(day => day.group === active)}>
-            <summary>Past ({past.length})</summary>
+            <summary><span>Past ({past.length})</span></summary>
             <div className="toc-week-items">{renderWeeks(past, true)}</div>
         </details>}
         {!plan.current && !query && <button className="toc-item is-today" onClick={() => open('')}>
