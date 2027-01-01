@@ -1,3 +1,4 @@
+import TaskGrip from '../components/TaskGrip'
 import { schedule, localDay } from '../utils/schedule'
 import { DateContents, CarryCard, DayPreview } from '../components/DateContents'
 import { useCallback, useDeferredValue, useMemo, useState, useEffect, useRef } from 'react'
@@ -478,22 +479,26 @@ export default function RoadmapView() {
     const [savingOrder, setSavingOrder] = useState(false)
     const moveTask = async (task, neighbor) => {
         if (savingOrder || !neighbor || task.timeframe_id !== neighbor.timeframe_id) return
-        const swap = current => {
-            const from = current.findIndex(item => item.id === task.id)
-            const to = current.findIndex(item => item.id === neighbor.id)
-            if (from < 0 || to < 0) return current
-            const next = [...current]
-            next[from] = current[to]
-            next[to] = current[from]
-            return next
+        // Only reorder visible slots so filtered tasks keep their positions.
+        const visible = activeGroupTasks.map(item => item.id)
+        const from = visible.indexOf(task.id)
+        const to = visible.indexOf(neighbor.id)
+        if (from < 0 || to < 0 || from === to) return
+        const reordered = [...visible]
+        reordered.splice(to, 0, ...reordered.splice(from, 1))
+        const replacements = new Map(visible.map((id, i) => [id, reordered[i]]))
+        const reorder = current => {
+            const items = new Map(current.map(item => [item.id, item]))
+            if (!visible.every(id => items.has(id))) return current
+            return current.map(item => items.get(replacements.get(item.id)) || item)
         }
-        const ordered = swap(tasks).filter(item => item.timeframe_id === task.timeframe_id)
+        const ordered = reorder(tasks).filter(item => item.timeframe_id === task.timeframe_id)
         setSavingOrder(true)
         setActionError('')
         try {
             await axios.put(`${API_URL}/timeframes/${task.timeframe_id}/tasks/order`,
                 ordered.map(item => item.id), { headers: authHeaders })
-            setTasks(swap)
+            setTasks(reorder)
         } catch {
             await fetchData()
             setActionError('Could not save task order. Please try again.')
@@ -1405,14 +1410,18 @@ export default function RoadmapView() {
                                                         key={task.id}
                                                         className={`task-item ${task.is_done ? 'done' : ''}`}
                                                     >
-                                                        <button
-                                                            type="button"
-                                                            className={`custom-checkbox ${task.is_done ? 'checked' : ''}`}
-                                                            onClick={() => toggleTask(task.id, task.is_done)}
-                                                            disabled={pendingStatusTaskIds.has(task.id)}
-                                                            aria-label={`${task.is_done ? 'Mark open' : 'Mark complete'}: ${task.title}`}
-                                                            aria-pressed={task.is_done}
-                                                        />
+                                                        <div className="task-controls">
+                                                            <TaskGrip task={task} tasks={groupTasks} move={moveTask}
+                                                                disabled={savingOrder || groupTasks.length < 2} />
+                                                            <button
+                                                                type="button"
+                                                                className={`custom-checkbox ${task.is_done ? 'checked' : ''}`}
+                                                                onClick={() => toggleTask(task.id, task.is_done)}
+                                                                disabled={pendingStatusTaskIds.has(task.id)}
+                                                                aria-label={`${task.is_done ? 'Mark open' : 'Mark complete'}: ${task.title}`}
+                                                                aria-pressed={task.is_done}
+                                                            />
+                                                        </div>
 
                                                         {isEditingTask ? (
                                                             <div
