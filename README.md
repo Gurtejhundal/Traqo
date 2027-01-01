@@ -34,66 +34,57 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
 
 ## Get the app
 
-Pick your computer. Bring a plan. Start with today.
-
 <table>
   <tr>
-    <td colspan="2" valign="top">
-      <h3><img src="docs/readme/os/windows.svg" width="22" height="22" alt="Windows"> &nbsp; Windows</h3>
-      <p>Recommended desktop build — drag tasks, open dated plans on today, and work locally offline.</p>
+    <td align="center" valign="top" width="300">
+      <p><img src="docs/readme/os/windows.svg" width="28" height="28" alt="Windows"></p>
+      <h3>Windows</h3>
       <p>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-win-x64.exe"><b>↓ Windows x64 (Intel / AMD)</b></a>
-        &nbsp; · &nbsp;
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-win-arm64.exe"><b>↓ Windows ARM64</b></a>
+        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-win-x64.exe"><b>↓ x64 (Intel / AMD)</b></a><br>
+        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-win-arm64.exe"><b>↓ ARM64</b></a>
       </p>
-      <sub>Windows 10 / 11 (x64) · Windows 11 (ARM64) · NSIS setup installer (<code>.exe</code>)</sub>
+      <sub>Windows 10 / 11 · .exe</sub>
     </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3><img src="docs/readme/os/apple.svg" width="22" height="22" alt="macOS"> &nbsp; macOS</h3>
-      <p>Apple Silicon and Intel builds.</p>
+    <td align="center" valign="top" width="300">
+      <p><img src="docs/readme/os/apple.svg" width="28" height="28" alt="macOS"></p>
+      <h3>macOS</h3>
       <p>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-mac-arm64.dmg"><b>↓ Apple Silicon (DMG)</b></a> &nbsp; · &nbsp; <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-mac-arm64.zip">ZIP</a><br>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-mac-x64.dmg"><b>↓ Intel (DMG)</b></a> &nbsp; · &nbsp; <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-mac-x64.zip">ZIP</a>
+        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-mac-arm64.dmg"><b>↓ Apple Silicon</b></a> · <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-mac-arm64.zip">ZIP</a><br>
+        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-mac-x64.dmg"><b>↓ Intel</b></a> · <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-mac-x64.zip">ZIP</a>
       </p>
-      <sub>macOS 13 or newer · DMG or ZIP</sub>
+      <sub>macOS 13+ · .dmg / .zip</sub>
     </td>
-    <td width="50%" valign="top">
-      <h3><img src="docs/readme/os/linux.svg" width="22" height="22" alt="Linux"> &nbsp; Linux</h3>
-      <p>64-bit Intel / AMD desktop packages.</p>
+    <td align="center" valign="top" width="300">
+      <p><img src="docs/readme/os/linux.svg" width="28" height="28" alt="Linux"></p>
+      <h3>Linux</h3>
       <p>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-linux-x86_64.AppImage"><b>↓ AppImage (x86_64)</b></a><br>
+        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-linux-x86_64.AppImage"><b>↓ AppImage (x64)</b></a><br>
         <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/Traqo-2.1.0-linux-amd64.deb"><b>↓ DEB (amd64)</b></a>
       </p>
-      <sub>Ubuntu 22.04+ baseline · no Linux ARM build</sub>
+      <sub>Ubuntu 22.04+ · x64 only</sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <a href="https://github.com/Gurtejhundal/Traqu/releases/latest"><b>↓ Open latest release (v2.1.0)</b></a>
+  <a href="https://github.com/Gurtejhundal/Traqu/releases/latest"><b>v2.1.0 (Latest)</b></a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/SHA256SUMS.txt"><b>SHA-256 checksums</b></a>
+  <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.1.0/SHA256SUMS.txt">SHA-256 checksums</a>
   &nbsp; · &nbsp;
   <a href="https://github.com/Gurtejhundal/Traqu/releases">All releases</a>
 </p>
 
 <details>
-<summary>Installation help, platform notes &amp; earlier releases</summary>
+<summary>Install &amp; release notes</summary>
 
-- **Windows:** run the setup `.exe` and choose an installation folder.
-- **macOS:** open the `.dmg` and drag **Traqo** to Applications (or extract the `.zip`).
-- **Linux:** install the `.deb` with your package manager, or make the `.AppImage` executable and open it (may need FUSE 2). Linux ARM builds are not provided.
-- **Android:** not part of the `v2.1.0` desktop line. The earlier `v1.8.2` desktop and `android-v1.8.2` releases remain available under [All releases](https://github.com/Gurtejhundal/Traqu/releases) and on `backup/main-v1.8.2`, alongside [`v2.0.0`](https://github.com/Gurtejhundal/Traqu/releases/tag/v2.0.0).
-- **Verify downloads:** run `sha256sum -c SHA256SUMS.txt` (or `Get-FileHash <file> -Algorithm SHA256` on Windows).
-- **Signing &amp; updates:** all desktop builds are currently **unsigned** (Windows SmartScreen or macOS Privacy &amp; Security may prompt on first launch). Automatic updates are not enabled; update manually by running a newer installer—your SQLite data stays separate from the installed app.
-
-Installed apps bundle the native Rust server (`traqo-backend`), the read-only Rust MCP binary (`traqo-mcp`), the `pdfplumber` PDF helper (`traqu-pdf-helper`), the `browser-pip` extension, and the Electron workspace. You do not need Rust, Python, or Node.js installed.
+- **Windows:** run the `.exe` setup installer.
+- **macOS:** open the `.dmg` and drag **Traqo** to Applications, or extract the `.zip`.
+- **Linux:** install the `.deb`, or mark the `.AppImage` executable (may need FUSE 2). Linux ARM builds are not provided.
+- **Unsigned &amp; manual updates:** installers are unsigned (SmartScreen / Gatekeeper may prompt). Auto-update is not enabled; download newer installers directly—your local data stays intact.
+- **Verify:** `sha256sum -c SHA256SUMS.txt` (or `Get-FileHash <file> -Algorithm SHA256`).
+- **Earlier releases:** `v2.0.0`, `v1.8.2`, and `android-v1.8.2` are under [All releases](https://github.com/Gurtejhundal/Traqu/releases) (Android is not part of v2.x). Full changes: [`CHANGELOG.md`](CHANGELOG.md).
 
 </details>
-
-> **Latest release:** [`v2.1.0` — Dated Roadmaps & Drag Reordering](https://github.com/Gurtejhundal/Traqu/releases/tag/v2.1.0) · Drag tasks within a day using the six-dot handle (keeping up/down buttons and saved order), open dated roadmaps on today with collapsed **Past** days, preview **Tomorrow** or **Next planned day**, and review unfinished tasks from the last 3 days once. See [`CHANGELOG.md`](CHANGELOG.md) for details.
 
 ## See it in action
 
