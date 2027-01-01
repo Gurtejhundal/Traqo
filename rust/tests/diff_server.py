@@ -166,6 +166,50 @@ def test_api_contract():
 
             st, _ = req(base, "DELETE", f"/api/roadmaps/{rid}")
             assert st == 200
+
+            # Dated roadmaps + one-time carry-over review contract (v2.1.0)
+            st, dated = req(
+                base,
+                "POST",
+                "/api/roadmaps",
+                {
+                    "name": "Dated Parity Plan",
+                    "text": "Day 1 2026-12-26\n- Read notes\n- Skip this\nDay 3 2026-12-28\n- Next lesson",
+                },
+            )
+            assert st == 200 and dated["tasks"] == 3, dated
+            drid = dated["id"]
+            st, dtasks = req(base, "GET", f"/api/roadmaps/{drid}/tasks")
+            assert st == 200 and len(dtasks) == 3
+            first, second, future = dtasks
+            assert first["scheduled_date"] == "2026-12-26", first
+            assert first["carry_reviewed"] is False and first["carried_from"] is None
+            payload = {
+                "today": "2026-12-27",
+                "destination": "2026-12-27",
+                "reviewed": [first["id"], second["id"]],
+                "selected": [first["id"]],
+            }
+            review_path = f"/api/roadmaps/{drid}/carry-review"
+            st, _ = req(base, "POST", review_path, payload, headers={"X-Local-User-Id": "other"})
+            assert st == 404, st
+            st, _ = req(base, "POST", review_path, {**payload, "destination": "2026-12-26"})
+            assert st == 400, st
+            st, _ = req(base, "POST", review_path, payload)
+            assert st == 200, st
+            st, after_rows = req(base, "GET", f"/api/roadmaps/{drid}/tasks")
+            rows = {t["id"]: t for t in after_rows}
+            assert rows[first["id"]]["carried_from"] == "2026-12-26"
+            assert rows[first["id"]]["scheduled_date"] == "2026-12-27"
+            assert rows[first["id"]]["carry_reviewed"] is True
+            assert rows[second["id"]]["carry_reviewed"] is True
+            assert rows[second["id"]]["scheduled_date"] == "2026-12-26"
+            assert rows[future["id"]] == future
+            st, _ = req(base, "POST", review_path, payload)
+            assert st == 409, st
+            st, _ = req(base, "DELETE", f"/api/roadmaps/{drid}")
+            assert st == 200
+
             print(f"Pure Traqo+Pip API contract PASSED (startup={startup_ms:.1f}ms, shutdown={stop_server(proc):.1f}ms)")
         finally:
             stop_server(proc)
@@ -207,8 +251,45 @@ def test_migration(label: str, src_db: Path):
             stop_server(proc)
 
 
+def test_v200_upgrade():
+    with tempfile.TemporaryDirectory(prefix="traqo-v200-upgrade-") as tmp:
+        data_dir = Path(tmp) / "data"
+        data_dir.mkdir()
+        db_path = data_dir / "roadmap.db"
+        con = sqlite3.connect(db_path)
+        con.executescript(
+            """
+            CREATE TABLE roadmaps (id INTEGER PRIMARY KEY, user_id VARCHAR(200) NOT NULL, name VARCHAR(200) NOT NULL, raw_text TEXT NOT NULL, document_json TEXT NOT NULL, created_at VARCHAR NOT NULL);
+            CREATE TABLE timeframes (id INTEGER PRIMARY KEY, roadmap_id INTEGER NOT NULL, label VARCHAR(500) NOT NULL, granularity VARCHAR(40) NOT NULL, start_date VARCHAR, end_date VARCHAR);
+            CREATE TABLE tasks (id INTEGER PRIMARY KEY, timeframe_id INTEGER NOT NULL, position INTEGER, title TEXT NOT NULL, details VARCHAR, is_done BOOLEAN NOT NULL, properties_json TEXT NOT NULL, created_at VARCHAR NOT NULL);
+            CREATE TABLE task_blocks (id INTEGER PRIMARY KEY, task_id INTEGER NOT NULL, type VARCHAR(40) NOT NULL, data_json TEXT NOT NULL, position INTEGER NOT NULL, created_at VARCHAR NOT NULL, updated_at VARCHAR NOT NULL);
+            INSERT INTO roadmaps VALUES (1, 'local_owner', 'Upgraded v2 Plan', '', '[]', '2026-12-27T00:00:00');
+            INSERT INTO timeframes VALUES (10, 1, 'Day 1 2026-12-26', 'day', NULL, NULL);
+            INSERT INTO tasks VALUES (100, 10, 1, 'Task B', NULL, 0, '{}', '2026-12-27T00:00:00');
+            INSERT INTO tasks VALUES (101, 10, 0, 'Task A', NULL, 1, '{}', '2026-12-27T00:00:00');
+            INSERT INTO task_blocks VALUES (200, 100, 'note', '{"text":"Legacy note"}', 0, '2026-12-27T00:00:00', '2026-12-27T00:00:00');
+            """
+        )
+        con.commit()
+        con.close()
+
+        proc, base = start_server(data_dir)
+        try:
+            st, tasks = req(base, "GET", "/api/roadmaps/1/tasks")
+            assert st == 200 and [t["id"] for t in tasks] == [101, 100], tasks
+            assert tasks[1]["blocks"][0]["data"]["text"] == "Legacy note"
+            assert tasks[1]["scheduled_date"] == "2026-12-26"
+            assert tasks[1]["carry_reviewed"] is False and tasks[1]["carried_from"] is None
+            backups = list((data_dir / "backups").glob("roadmap-*.db"))
+            assert len(backups) == 1
+            print("Synthetic v2.0.0 -> v2.1.0 SQLite upgrade PASSED")
+        finally:
+            stop_server(proc)
+
+
 def main() -> int:
     test_api_contract()
+    test_v200_upgrade()
     test_migration("appdata-Traqo", BACKUP_ROOT / "appdata-Traqo" / "roadmap.db")
     test_migration("legacy-371-roadmaps", BACKUP_ROOT / "repo-backend-roadmap.db")
     return 0

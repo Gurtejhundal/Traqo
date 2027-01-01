@@ -5,6 +5,7 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, patch, post, put};
 use axum::{Json, Router};
+use chrono::NaiveDate;
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
 use std::io::Write;
@@ -431,6 +432,26 @@ struct TimeframeDateReq {
     end_date: Option<String>,
 }
 
+#[derive(Deserialize)]
+struct CarryReviewReq {
+    today: String,
+    destination: String,
+    reviewed: Vec<i64>,
+    selected: Vec<i64>,
+}
+
+fn parse_iso_date(raw: &str, field: &str) -> Result<NaiveDate, ApiError> {
+    if raw.len() == 10 {
+        if let Ok(parsed) = NaiveDate::parse_from_str(raw, "%Y-%m-%d") {
+            return Ok(parsed);
+        }
+    }
+    Err(ApiError::new(
+        StatusCode::UNPROCESSABLE_ENTITY,
+        format!("Invalid {field} date; expected YYYY-MM-DD."),
+    ))
+}
+
 pub fn build_api_router(state: AppState) -> Router {
     Router::new()
         .route(
@@ -741,6 +762,37 @@ pub fn build_api_router(state: AppState) -> Router {
                         return Err(ApiError::not_found("Roadmap not found"));
                     }
                     Ok::<_, ApiError>(Json(json!({ "message": "Roadmap renamed" })))
+                },
+            ),
+        )
+        .route(
+            "/roadmaps/{roadmap_id}/carry-review",
+            post(
+                |State(st): State<AppState>,
+                 headers: HeaderMap,
+                 AxumPath(roadmap_id): AxumPath<i64>,
+                 body: Bytes| async move {
+                    let uid = current_user(&headers);
+                    let req: CarryReviewReq = parse_json_body(&body)?;
+                    let today = parse_iso_date(&req.today, "today")?;
+                    let destination = parse_iso_date(&req.destination, "destination")?;
+                    if !req.selected.is_empty() && destination < today {
+                        return Err(ApiError::bad_request("Choose today or a future date"));
+                    }
+                    match st.db.review_tasks(
+                        roadmap_id,
+                        &uid,
+                        today,
+                        &req.reviewed,
+                        &req.selected,
+                        destination,
+                    )? {
+                        None => Err(ApiError::not_found("Roadmap not found")),
+                        Some(false) => {
+                            Err(ApiError::conflict("Tasks changed. Refresh before reviewing."))
+                        }
+                        Some(true) => Ok(Json(json!({ "message": "Review saved" }))),
+                    }
                 },
             ),
         )

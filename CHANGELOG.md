@@ -2,6 +2,21 @@
 
 All notable changes to Traqo Desktop are documented here.
 
+## 2.1.0 — Dated Roadmaps, Carry-Over Review & Drag Reordering
+
+### Added
+- **Drag-to-reorder task grip (`e257ddf`):** Drag tasks within a day or section using the six-dot handle on the left (also supports `ArrowUp` / `ArrowDown` keyboard reordering). Filtered/hidden tasks preserve their underlying positions, and existing up/down buttons and saved task order remain unchanged.
+- **Dated roadmap navigation (`ab1ff04`):** Dated roadmaps open directly on today's section, collapse earlier days under **Past**, show a compact **Tomorrow** preview, and display a clear empty-today notice with the **Next planned day** when nothing is scheduled today. Undated roadmaps keep their existing behavior.
+- **One-time unfinished task review (`ab1ff04`):** Unfinished tasks from the last 3 days can be selected and moved to a chosen date (today or future) or skipped. Choices are saved in SQLite (`carry_reviewed`, `carried_from`) so users are asked only once, and moved tasks show their original date (`from YYYY-MM-DD`).
+
+### Fixed
+- **Rust desktop backend parity:** Ported `section_date`, `POST /api/roadmaps/{roadmap_id}/carry-review`, lightweight `tasks.carry_reviewed` / `tasks.carried_from` migrations, and `scheduled_date` / `carry_reviewed` / `carried_from` task fields to `traqo-server` so packaged desktop builds on Windows, macOS, and Linux support the new v2.1.0 features natively.
+- **Upgrade & E2E verification:** Added Rust unit tests, `diff_server.py` HTTP parity and synthetic v2.0.0 → v2.1.0 SQLite migration checks, and Playwright desktop end-to-end coverage for drag reordering, up/down buttons, dated views, carry-over choices, original-date labels, undated roadmap compatibility, and persistence across restarts.
+
+### Changed
+- Bumped package, lockfile, and Rust workspace versions to `2.1.0` while preserving `appId`, `productName`, artifact naming (`Traqo-${version}-${os}-${arch}.${ext}`), and existing user-data directories.
+- Restored the organized operating-system icon download table in `README.md` for `v2.1.0`.
+
 ## 2.0.0 — Internal Rust Engine Migration (Pure Traqo + Pip)
 
 ### Changed

@@ -1,4 +1,4 @@
-use chrono::Local;
+use chrono::{Local, NaiveDate};
 use indexmap::IndexMap;
 use regex::Regex;
 use rusqlite::{backup::Backup, params, Connection, OptionalExtension, Transaction};
@@ -54,6 +54,8 @@ CREATE INDEX IF NOT EXISTS ix_timeframes_id ON timeframes (id);
 CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER NOT NULL PRIMARY KEY,
     timeframe_id INTEGER NOT NULL,
+    carry_reviewed BOOLEAN,
+    carried_from VARCHAR,
     position INTEGER,
     title TEXT NOT NULL,
     details VARCHAR,
@@ -174,6 +176,8 @@ fn run_lightweight_migrations(conn: &Connection) -> Result<(), rusqlite::Error> 
         (
             "tasks",
             &[
+                ("carry_reviewed", "carry_reviewed BOOLEAN"),
+                ("carried_from", "carried_from VARCHAR"),
                 ("position", "position INTEGER"),
                 ("properties_json", "properties_json TEXT DEFAULT '{}'"),
             ],
@@ -334,6 +338,35 @@ fn migrate_legacy_task_properties(conn: &mut Connection) -> Result<(), DbError> 
     Ok(())
 }
 
+fn section_date(start_date: Option<&str>, label: &str) -> Option<String> {
+    // A date manually assigned in Traqo takes precedence over the heading.
+    if let Some(sd) = start_date.filter(|s| !s.is_empty()) {
+        return Some(sd.to_string());
+    }
+    static ISO_DATE_RE: OnceLock<Regex> = OnceLock::new();
+    let re = ISO_DATE_RE.get_or_init(|| Regex::new(r"\d{4}-\d{2}-\d{2}").unwrap());
+    let mut matches = Vec::new();
+    for m in re.find_iter(label) {
+        let before_digit = label[..m.start()]
+            .chars()
+            .next_back()
+            .is_some_and(char::is_numeric);
+        let after_digit = label[m.end()..]
+            .chars()
+            .next()
+            .is_some_and(char::is_numeric);
+        if !before_digit && !after_digit {
+            matches.push(m.as_str());
+        }
+    }
+    if matches.len() == 1 {
+        return NaiveDate::parse_from_str(matches[0], "%Y-%m-%d")
+            .ok()
+            .map(|d| d.format("%Y-%m-%d").to_string());
+    }
+    None
+}
+
 impl Database {
     pub fn open(db_path: &Path) -> Result<Self, DbError> {
         snapshot_local_database(db_path);
@@ -412,7 +445,7 @@ impl Database {
     fn fetch_task_dict(conn: &Connection, task_id: i64) -> Result<Option<Value>, rusqlite::Error> {
         let row = conn
             .query_row(
-                "SELECT t.id, t.title, t.is_done, t.timeframe_id, tf.label, tf.start_date, tf.end_date, tf.granularity, t.created_at, t.properties_json
+                "SELECT t.id, t.title, t.is_done, t.timeframe_id, tf.label, tf.start_date, tf.end_date, tf.granularity, t.carry_reviewed, t.carried_from, t.created_at, t.properties_json
                  FROM tasks t JOIN timeframes tf ON tf.id = t.timeframe_id WHERE t.id = ?1",
                 params![task_id],
                 |row| {
@@ -425,15 +458,32 @@ impl Database {
                         row.get::<_, Option<String>>(5)?,
                         row.get::<_, Option<String>>(6)?,
                         row.get::<_, String>(7)?,
-                        row.get::<_, String>(8)?,
-                        row.get::<_, String>(9)?,
+                        row.get::<_, Option<bool>>(8)?,
+                        row.get::<_, Option<String>>(9)?,
+                        row.get::<_, String>(10)?,
+                        row.get::<_, String>(11)?,
                     ))
                 },
             )
             .optional()?;
-        let Some((id, title, is_done, tf_id, tf_label, sd, ed, gran, created_at, pj)) = row else {
+        let Some((
+            id,
+            title,
+            is_done,
+            tf_id,
+            tf_label,
+            sd,
+            ed,
+            gran,
+            carry_reviewed,
+            carried_from,
+            created_at,
+            pj,
+        )) = row
+        else {
             return Ok(None);
         };
+        let scheduled_date = section_date(sd.as_deref(), &tf_label);
         let blocks = Self::fetch_blocks(conn, id)?;
         Ok(Some(json!({
             "id": id,
@@ -444,6 +494,9 @@ impl Database {
             "start_date": sd,
             "end_date": ed,
             "granularity": gran,
+            "scheduled_date": scheduled_date,
+            "carry_reviewed": carry_reviewed.unwrap_or(false),
+            "carried_from": carried_from,
             "created_at": created_at,
             "properties": Value::Object(decode_json_object(&pj)),
             "blocks": blocks,
@@ -939,10 +992,178 @@ impl Database {
         Ok(true)
     }
 
+    pub fn review_tasks(
+        &self,
+        roadmap_id: i64,
+        user_id: &str,
+        today: NaiveDate,
+        reviewed: &[i64],
+        selected: &[i64],
+        destination: NaiveDate,
+    ) -> Result<Option<bool>, DbError> {
+        let mut conn = self.lock();
+        let tx = conn.transaction()?;
+        let plan_exists: Option<i64> = tx
+            .query_row(
+                "SELECT id FROM roadmaps WHERE id = ?1 AND user_id = ?2",
+                params![roadmap_id, user_id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if plan_exists.is_none() {
+            return Ok(None);
+        }
+
+        let reviewed_set: HashSet<i64> = reviewed.iter().copied().collect();
+        let moving: HashSet<i64> = selected.iter().copied().collect();
+        if reviewed.is_empty()
+            || reviewed_set.len() != reviewed.len()
+            || !moving.is_subset(&reviewed_set)
+        {
+            return Ok(Some(false));
+        }
+
+        struct ReviewCandidate {
+            id: i64,
+            is_done: bool,
+            carry_reviewed: Option<bool>,
+            position: Option<i64>,
+            label: String,
+            start_date: Option<String>,
+        }
+
+        let mut rows: Vec<ReviewCandidate> = Vec::with_capacity(reviewed.len());
+        for chunk in reviewed.chunks(500) {
+            let ph = vec!["?"; chunk.len()].join(",");
+            let sql = format!(
+                "SELECT t.id, t.is_done, t.carry_reviewed, t.position, tf.label, tf.start_date
+                 FROM tasks t JOIN timeframes tf ON tf.id = t.timeframe_id
+                 WHERE tf.roadmap_id = ? AND t.id IN ({ph})"
+            );
+            let mut pvec: Vec<rusqlite::types::Value> = Vec::with_capacity(chunk.len() + 1);
+            pvec.push(roadmap_id.into());
+            for &id in chunk {
+                pvec.push(id.into());
+            }
+            let mut stmt = tx.prepare(&sql)?;
+            let found = stmt.query_map(rusqlite::params_from_iter(pvec), |row| {
+                Ok(ReviewCandidate {
+                    id: row.get(0)?,
+                    is_done: row.get(1)?,
+                    carry_reviewed: row.get(2)?,
+                    position: row.get(3)?,
+                    label: row.get(4)?,
+                    start_date: row.get(5)?,
+                })
+            })?;
+            for item in found {
+                rows.push(item?);
+            }
+        }
+        if rows.len() != reviewed.len() {
+            return Ok(Some(false));
+        }
+
+        let mut origins: HashMap<i64, String> = HashMap::with_capacity(rows.len());
+        for row in &rows {
+            if row.is_done || row.carry_reviewed.unwrap_or(false) {
+                return Ok(Some(false));
+            }
+            let Some(source) = section_date(row.start_date.as_deref(), &row.label) else {
+                return Ok(Some(false));
+            };
+            let Ok(source_date) = NaiveDate::parse_from_str(&source, "%Y-%m-%d") else {
+                return Ok(Some(false));
+            };
+            let age_days = (today - source_date).num_days();
+            if !(1..=3).contains(&age_days) {
+                return Ok(Some(false));
+            }
+            origins.insert(row.id, source);
+        }
+
+        let mut dest_frame_id: Option<i64> = None;
+        let mut next_position: i64 = 0;
+        if !moving.is_empty() {
+            let target = destination.format("%Y-%m-%d").to_string();
+            let frames: Vec<(i64, String, Option<String>)> = {
+                let mut stmt = tx.prepare(
+                    "SELECT id, label, start_date FROM timeframes WHERE roadmap_id = ?1 ORDER BY id ASC",
+                )?;
+                let r = stmt.query_map(params![roadmap_id], |row| {
+                    Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+                })?;
+                r.collect::<Result<Vec<_>, _>>()?
+            };
+            let existing_fid = frames
+                .iter()
+                .find(|(_, label, sd)| {
+                    section_date(sd.as_deref(), label).as_deref() == Some(&target)
+                })
+                .map(|(id, _, _)| *id);
+            let fid = if let Some(id) = existing_fid {
+                id
+            } else {
+                tx.execute(
+                    "INSERT INTO timeframes (roadmap_id, label, granularity, start_date, end_date) VALUES (?1, ?2, 'day', ?2, NULL)",
+                    params![roadmap_id, target],
+                )?;
+                tx.last_insert_rowid()
+            };
+            // Normalize legacy null positions in display order before appending.
+            let existing_task_ids: Vec<i64> = {
+                let mut stmt = tx.prepare(
+                    "SELECT id FROM tasks WHERE timeframe_id = ?1 ORDER BY (position IS NULL) ASC, position ASC, id ASC",
+                )?;
+                let r = stmt.query_map(params![fid], |row| row.get(0))?;
+                r.collect::<Result<Vec<_>, _>>()?
+            };
+            for (index, tid) in existing_task_ids.iter().enumerate() {
+                tx.execute(
+                    "UPDATE tasks SET position = ?1 WHERE id = ?2",
+                    params![index as i64, tid],
+                )?;
+            }
+            next_position = existing_task_ids.len() as i64;
+            dest_frame_id = Some(fid);
+        }
+
+        rows.sort_by(|a, b| {
+            let oa = &origins[&a.id];
+            let ob = &origins[&b.id];
+            (oa, a.position.is_none(), a.position.unwrap_or(0), a.id).cmp(&(
+                ob,
+                b.position.is_none(),
+                b.position.unwrap_or(0),
+                b.id,
+            ))
+        });
+
+        for row in rows {
+            if moving.contains(&row.id) {
+                let fid =
+                    dest_frame_id.expect("destination frame resolved when moving is non-empty");
+                tx.execute(
+                    "UPDATE tasks SET carry_reviewed = 1, carried_from = ?1, timeframe_id = ?2, position = ?3 WHERE id = ?4",
+                    params![origins[&row.id], fid, next_position, row.id],
+                )?;
+                next_position += 1;
+            } else {
+                tx.execute(
+                    "UPDATE tasks SET carry_reviewed = 1 WHERE id = ?1",
+                    params![row.id],
+                )?;
+            }
+        }
+
+        tx.commit()?;
+        Ok(Some(true))
+    }
+
     pub fn get_tasks(&self, roadmap_id: i64, user_id: &str) -> Result<Vec<Value>, DbError> {
         let conn = self.lock();
         let mut stmt = conn.prepare(
-            "SELECT t.id, t.title, t.is_done, t.timeframe_id, tf.label, tf.start_date, tf.end_date, tf.granularity, t.created_at, t.properties_json
+            "SELECT t.id, t.title, t.is_done, t.timeframe_id, tf.label, tf.start_date, tf.end_date, tf.granularity, t.carry_reviewed, t.carried_from, t.created_at, t.properties_json
              FROM tasks t
              JOIN timeframes tf ON tf.id = t.timeframe_id
              JOIN roadmaps r ON r.id = tf.roadmap_id
@@ -960,13 +1181,30 @@ impl Database {
                     row.get::<_, Option<String>>(5)?,
                     row.get::<_, Option<String>>(6)?,
                     row.get::<_, String>(7)?,
-                    row.get::<_, String>(8)?,
-                    row.get::<_, String>(9)?,
+                    row.get::<_, Option<bool>>(8)?,
+                    row.get::<_, Option<String>>(9)?,
+                    row.get::<_, String>(10)?,
+                    row.get::<_, String>(11)?,
                 ))
             })?
             .collect::<Result<Vec<_>, _>>()?;
         let mut out = Vec::with_capacity(rows.len());
-        for (id, title, is_done, tf_id, tf_label, sd, ed, gran, created_at, pj) in rows {
+        for (
+            id,
+            title,
+            is_done,
+            tf_id,
+            tf_label,
+            sd,
+            ed,
+            gran,
+            carry_reviewed,
+            carried_from,
+            created_at,
+            pj,
+        ) in rows
+        {
+            let scheduled_date = section_date(sd.as_deref(), &tf_label);
             let blocks = Self::fetch_blocks(&conn, id)?;
             out.push(json!({
                 "id": id,
@@ -977,6 +1215,9 @@ impl Database {
                 "start_date": sd,
                 "end_date": ed,
                 "granularity": gran,
+                "scheduled_date": scheduled_date,
+                "carry_reviewed": carry_reviewed.unwrap_or(false),
+                "carried_from": carried_from,
                 "created_at": created_at,
                 "properties": Value::Object(decode_json_object(&pj)),
                 "blocks": blocks,
@@ -1639,5 +1880,171 @@ mod tests {
         let after = db.get_tasks(rid, "local_owner").unwrap();
         let ids: Vec<i64> = after.iter().map(|t| t["id"].as_i64().unwrap()).collect();
         assert_eq!(ids, vec![second, first, added["id"].as_i64().unwrap()]);
+    }
+
+    #[test]
+    fn section_date_extracts_unique_valid_iso_date_with_manual_override() {
+        assert_eq!(
+            section_date(Some("2027-01-05"), "Day 1 2026-12-26").as_deref(),
+            Some("2027-01-05")
+        );
+        assert_eq!(
+            section_date(Some(""), "Day 1 2026-12-26").as_deref(),
+            Some("2026-12-26")
+        );
+        assert_eq!(
+            section_date(None, "2026-12-26 - Plan").as_deref(),
+            Some("2026-12-26")
+        );
+        assert_eq!(section_date(None, "2026-12-26 to 2026-12-27"), None);
+        assert_eq!(section_date(None, "2026-02-30"), None);
+        assert_eq!(section_date(None, "ref12026-12-26"), None);
+        assert_eq!(section_date(None, "2026-12-260"), None);
+        assert_eq!(section_date(None, "Week 1"), None);
+    }
+
+    #[test]
+    fn dated_carry_review_moves_skips_normalizes_and_prevents_repeat() {
+        let db = Database::open_in_memory().unwrap();
+        let tasks = vec![
+            json!({"title": "Too old", "timeframe": "Day 0 2026-12-23", "is_done": false}),
+            json!({"title": "Read notes", "timeframe": "Day 1 2026-12-26", "is_done": false}),
+            json!({"title": "Skip this", "timeframe": "Day 1 2026-12-26", "is_done": false}),
+            json!({"title": "Existing today A", "timeframe": "Today 2026-12-27", "is_done": false}),
+            json!({"title": "Existing today B", "timeframe": "Today 2026-12-27", "is_done": false}),
+            json!({"title": "Next lesson", "timeframe": "Day 3 2026-12-28", "is_done": false}),
+        ];
+        let rid = db
+            .save_imported_roadmap("Dates", &tasks, "local_owner", "", &[])
+            .unwrap();
+        let list = db.get_tasks(rid, "local_owner").unwrap();
+        let (old, first, second, today_a, today_b, future) = (
+            list[0]["id"].as_i64().unwrap(),
+            list[1]["id"].as_i64().unwrap(),
+            list[2]["id"].as_i64().unwrap(),
+            list[3]["id"].as_i64().unwrap(),
+            list[4]["id"].as_i64().unwrap(),
+            list[5]["id"].as_i64().unwrap(),
+        );
+        let today = NaiveDate::from_ymd_opt(2026, 12, 27).unwrap();
+        assert_eq!(list[1]["scheduled_date"].as_str(), Some("2026-12-26"));
+        assert_eq!(list[1]["carry_reviewed"].as_bool(), Some(false));
+        assert!(list[1]["carried_from"].is_null());
+
+        // Owner isolation, duplicate ids, and tasks older than 3 days are rejected.
+        assert_eq!(
+            db.review_tasks(rid, "other", today, &[first, second], &[first], today)
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            db.review_tasks(rid, "local_owner", today, &[first, first], &[first], today)
+                .unwrap(),
+            Some(false)
+        );
+        assert_eq!(
+            db.review_tasks(rid, "local_owner", today, &[old], &[old], today)
+                .unwrap(),
+            Some(false)
+        );
+
+        assert_eq!(
+            db.review_tasks(rid, "local_owner", today, &[first, second], &[first], today)
+                .unwrap(),
+            Some(true)
+        );
+        let after = db.get_tasks(rid, "local_owner").unwrap();
+        let by_id: HashMap<i64, &Value> = after
+            .iter()
+            .map(|t| (t["id"].as_i64().unwrap(), t))
+            .collect();
+        assert_eq!(by_id[&first]["carried_from"].as_str(), Some("2026-12-26"));
+        assert_eq!(by_id[&first]["scheduled_date"].as_str(), Some("2026-12-27"));
+        assert_eq!(by_id[&first]["carry_reviewed"].as_bool(), Some(true));
+        assert_eq!(by_id[&second]["carry_reviewed"].as_bool(), Some(true));
+        assert_eq!(
+            by_id[&second]["scheduled_date"].as_str(),
+            Some("2026-12-26")
+        );
+        assert!(by_id[&second]["carried_from"].is_null());
+        assert_eq!(by_id[&future]["carry_reviewed"].as_bool(), Some(false));
+
+        // Existing NULL-position tasks on destination keep order ahead of the moved task.
+        let today_ids: Vec<i64> = after
+            .iter()
+            .filter(|t| t["scheduled_date"].as_str() == Some("2026-12-27"))
+            .map(|t| t["id"].as_i64().unwrap())
+            .collect();
+        assert_eq!(today_ids, vec![today_a, today_b, first]);
+
+        // Reviewing again is rejected with conflict semantics.
+        assert_eq!(
+            db.review_tasks(rid, "local_owner", today, &[first, second], &[first], today)
+                .unwrap(),
+            Some(false)
+        );
+    }
+
+    #[test]
+    fn v200_database_migrates_cleanly_with_backup() {
+        let dir = std::env::temp_dir().join(format!(
+            "traqo-v200-mig-{}",
+            chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0)
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let db_path = dir.join("roadmap.db");
+        {
+            let conn = Connection::open(&db_path).unwrap();
+            conn.execute_batch(
+                "CREATE TABLE roadmaps (id INTEGER PRIMARY KEY, user_id VARCHAR(200) NOT NULL, name VARCHAR(200) NOT NULL, raw_text TEXT NOT NULL, document_json TEXT NOT NULL, created_at VARCHAR NOT NULL);
+                 CREATE TABLE timeframes (id INTEGER PRIMARY KEY, roadmap_id INTEGER NOT NULL, label VARCHAR(500) NOT NULL, granularity VARCHAR(40) NOT NULL, start_date VARCHAR, end_date VARCHAR);
+                 CREATE TABLE tasks (id INTEGER PRIMARY KEY, timeframe_id INTEGER NOT NULL, position INTEGER, title TEXT NOT NULL, details VARCHAR, is_done BOOLEAN NOT NULL, properties_json TEXT NOT NULL, created_at VARCHAR NOT NULL);
+                 CREATE TABLE task_blocks (id INTEGER PRIMARY KEY, task_id INTEGER NOT NULL, type VARCHAR(40) NOT NULL, data_json TEXT NOT NULL, position INTEGER NOT NULL, created_at VARCHAR NOT NULL, updated_at VARCHAR NOT NULL);
+                 INSERT INTO roadmaps VALUES (1, 'local_owner', 'Legacy Plan', '', '[]', '2026-12-27T00:00:00');
+                 INSERT INTO timeframes VALUES (10, 1, 'Day 1 2026-12-26', 'day', NULL, NULL);
+                 INSERT INTO tasks VALUES (100, 10, 1, 'First after reorder', NULL, 0, '{}', '2026-12-27T00:00:00');
+                 INSERT INTO tasks VALUES (101, 10, 0, 'Second after reorder', NULL, 1, '{}', '2026-12-27T00:00:00');
+                 INSERT INTO task_blocks VALUES (200, 100, 'note', '{\"text\":\"Kept\"}', 0, '2026-12-27T00:00:00', '2026-12-27T00:00:00');",
+            )
+            .unwrap();
+        }
+
+        let db = Database::open(&db_path).unwrap();
+        let backups: Vec<_> = fs::read_dir(dir.join("backups"))
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect();
+        assert_eq!(backups.len(), 1);
+
+        let tasks = db.get_tasks(1, "local_owner").unwrap();
+        assert_eq!(tasks.len(), 2);
+        assert_eq!(tasks[0]["id"].as_i64(), Some(101));
+        assert_eq!(tasks[1]["id"].as_i64(), Some(100));
+        assert_eq!(tasks[1]["blocks"][0]["data"]["text"].as_str(), Some("Kept"));
+        assert_eq!(tasks[1]["scheduled_date"].as_str(), Some("2026-12-26"));
+        assert_eq!(tasks[1]["carry_reviewed"].as_bool(), Some(false));
+        assert!(tasks[1]["carried_from"].is_null());
+
+        let today = NaiveDate::from_ymd_opt(2026, 12, 27).unwrap();
+        let future = NaiveDate::from_ymd_opt(2026, 12, 29).unwrap();
+        assert_eq!(
+            db.review_tasks(1, "local_owner", today, &[100], &[100], future)
+                .unwrap(),
+            Some(true)
+        );
+        drop(db);
+
+        // Reopen to confirm persistence across restarts.
+        let reopened = Database::open(&db_path).unwrap();
+        let after = reopened.get_tasks(1, "local_owner").unwrap();
+        let moved = after
+            .iter()
+            .find(|t| t["id"].as_i64() == Some(100))
+            .unwrap();
+        assert_eq!(moved["scheduled_date"].as_str(), Some("2026-12-29"));
+        assert_eq!(moved["carried_from"].as_str(), Some("2026-12-26"));
+        assert_eq!(moved["carry_reviewed"].as_bool(), Some(true));
+        let _ = fs::remove_dir_all(&dir);
     }
 }

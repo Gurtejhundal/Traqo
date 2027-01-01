@@ -188,3 +188,149 @@ test('desktop imports, saves, exports, restarts, and shuts down its private serv
     rmSync(dataDir, { recursive: true, force: true });
   }
 });
+
+test('dated roadmaps, carry-over review, drag grip, and saved order persist across restart', async () => {
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), 'traqo-desktop-dated-'));
+  let application;
+  const errors = [];
+
+  function isoDay(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  async function launch() {
+    const env = { ...process.env, TRAQO_DATA_DIR: dataDir };
+    delete env.ELECTRON_RUN_AS_NODE;
+    application = await electron.launch({
+      executablePath: process.env.TRAQO_TEST_EXECUTABLE || require('electron'),
+      args: [
+        ...(process.env.TRAQO_TEST_NO_SANDBOX === '1' ? ['--no-sandbox'] : []),
+        ...(process.env.TRAQO_TEST_EXECUTABLE ? [] : [root]),
+      ],
+      env,
+    });
+    const page = await application.firstWindow();
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => { if (message.type() === 'error') console.error('Renderer:', message.text()); });
+    await expect(page.getByRole('heading', { name: 'Your roadmaps' })).toBeVisible({ timeout: 60000 });
+    return page;
+  }
+
+  async function taskTitles(page) {
+    return page.locator('.task-item .task-title').evaluateAll((els) =>
+      els.map((el) => el.childNodes[0].textContent.trim()),
+    );
+  }
+
+  try {
+    const older = isoDay(-4);
+    const yesterday = isoDay(-1);
+    const today = isoDay(0);
+    const tomorrow = isoDay(1);
+    const later = isoDay(3);
+
+    const datedText = [
+      `Day 0 ${older}`,
+      '- Too old task',
+      `Day 1 ${yesterday}`,
+      '- Carry me forward',
+      '- Skip me once',
+      `Day 2 ${today}`,
+      '- Today alpha',
+      '- Today beta',
+      `Day 3 ${tomorrow}`,
+      '- Tomorrow preview item',
+    ].join('\n');
+
+    const gapText = [
+      `Future ${later}`,
+      '- Later milestone',
+    ].join('\n');
+
+    let page = await launch();
+    const created = await page.evaluate(async ({ datedText, gapText }) => {
+      const headers = { 'Content-Type': 'application/json', 'X-Local-User-Id': 'local_owner' };
+      const r1 = await fetch('/api/roadmaps', { method: 'POST', headers, body: JSON.stringify({ name: 'Dated Sprint', text: datedText }) });
+      const r2 = await fetch('/api/roadmaps', { method: 'POST', headers, body: JSON.stringify({ name: 'Gap Plan', text: gapText }) });
+      if (!r1.ok || !r2.ok) throw new Error(`Seed failed: ${r1.status} / ${r2.status}`);
+      return [await r1.json(), await r2.json()];
+    }, { datedText, gapText });
+    expect(created[0].tasks).toBe(6);
+
+    // Dated roadmap opens directly on today, collapses Past, previews Tomorrow, and offers 3-day carry-over only.
+    await page.reload();
+    await page.getByRole('link', { name: 'Open Dated Sprint' }).click();
+    await expect(page.getByRole('heading', { name: `Day 2 ${today}` })).toBeVisible();
+    await expect(page.locator('.toc-list details')).not.toHaveAttribute('open', /.*/);
+    await expect(page.locator('.toc-list summary')).toContainText('Past (2)');
+    await expect(page.getByRole('button', { name: new RegExp(`Tomorrow · ${tomorrow}`) })).toBeVisible();
+
+    const carrySummary = page.locator('.daily-card summary', { hasText: '2 unfinished tasks from the last 3 days' });
+    await expect(carrySummary).toBeVisible();
+    await carrySummary.click();
+    await expect(page.locator('.daily-card label', { hasText: 'Too old task' })).toHaveCount(0);
+    await page.locator('.daily-card label', { hasText: 'Skip me once' }).locator('input[type="checkbox"]').uncheck();
+    await page.getByRole('button', { name: 'Add to…' }).click();
+    await page.getByRole('button', { name: 'Move selected' }).click();
+
+    await expect(page.locator('.daily-card summary')).toHaveCount(0);
+    await expect(page.locator('.task-item', { hasText: 'Carry me forward' }).locator('.carry-source')).toHaveText(`from ${yesterday}`);
+    expect(await taskTitles(page)).toEqual(['Today alpha', 'Today beta', 'Carry me forward']);
+
+    // Drag the moved task via the left-hand six-dot grip to the top of today.
+    const srcGrip = page.getByRole('button', { name: 'Reorder Carry me forward' });
+    const dstRow = page.locator('.task-item').first();
+    const srcBox = await srcGrip.boundingBox();
+    const dstBox = await dstRow.boundingBox();
+    await page.mouse.move(srcBox.x + srcBox.width / 2, srcBox.y + srcBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(dstBox.x + dstBox.width / 2, dstBox.y + 4, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(() => taskTitles(page)).toEqual(['Carry me forward', 'Today alpha', 'Today beta']);
+
+    // Use existing down button to move it into the middle slot.
+    await page.getByRole('button', { name: 'Move down: Carry me forward' }).click();
+    await expect.poll(() => taskTitles(page)).toEqual(['Today alpha', 'Carry me forward', 'Today beta']);
+
+    // Filtered reorder preserves the position of hidden tasks.
+    await page.getByRole('button', { name: 'Mark complete: Today alpha' }).click();
+    await expect(page.getByRole('button', { name: 'Mark open: Today alpha' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Open', exact: true }).click();
+    await expect.poll(() => taskTitles(page)).toEqual(['Carry me forward', 'Today beta']);
+    const filtSrc = page.getByRole('button', { name: 'Reorder Today beta' });
+    const filtDst = page.locator('.task-item').first();
+    const fSrcBox = await filtSrc.boundingBox();
+    const fDstBox = await filtDst.boundingBox();
+    await page.mouse.move(fSrcBox.x + fSrcBox.width / 2, fSrcBox.y + fSrcBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(fDstBox.x + fDstBox.width / 2, fDstBox.y + 4, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(() => taskTitles(page)).toEqual(['Today beta', 'Carry me forward']);
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await expect.poll(() => taskTitles(page)).toEqual(['Today alpha', 'Today beta', 'Carry me forward']);
+
+    // Restart Electron and verify task order, original-date label, and one-time review dismissal persist.
+    await application.close();
+    application = undefined;
+    page = await launch();
+    await page.getByRole('link', { name: 'Open Dated Sprint' }).click();
+    await expect(page.getByRole('heading', { name: `Day 2 ${today}` })).toBeVisible();
+    await expect(page.locator('.daily-card summary')).toHaveCount(0);
+    await expect.poll(() => taskTitles(page)).toEqual(['Today alpha', 'Today beta', 'Carry me forward']);
+    await expect(page.locator('.task-item', { hasText: 'Carry me forward' }).locator('.carry-source')).toHaveText(`from ${yesterday}`);
+
+    // Gap dated roadmap explains empty today and distinguishes next planned day.
+    await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Library', exact: true }).click();
+    await page.getByRole('link', { name: 'Open Gap Plan' }).click();
+    await expect(page.getByText(`Nothing planned for today · ${today}`)).toBeVisible();
+    await expect(page.getByRole('button', { name: new RegExp(`Next planned day · ${later}`) })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Tomorrow ·/ })).toHaveCount(0);
+
+    expect(errors).toEqual([]);
+  } finally {
+    if (application) await application.close();
+    rmSync(dataDir, { recursive: true, force: true });
+  }
+});
