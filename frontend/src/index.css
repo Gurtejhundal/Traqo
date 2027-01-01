@@ -3091,8 +3091,12 @@ h4 { letter-spacing: -0.012em; line-height: 1.32; }
         animation: panel-glide var(--motion-base) var(--ease-decel);
     }
     .stagger-item {
-        animation: item-settle var(--motion-base) var(--ease-decel) both;
+        animation: item-settle var(--motion-base) var(--ease-decel) backwards;
         animation-delay: calc(var(--stagger-i, 0) * 24ms);
+    }
+    .task-item.drag-source,
+    .task-item.drag-sibling {
+        animation: none;
     }
     .inline-error, .error-message, .daily-card {
         animation: panel-glide var(--motion-base) var(--ease-decel);
