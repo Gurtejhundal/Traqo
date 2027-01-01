@@ -301,8 +301,25 @@ test('dated roadmaps, carry-over review, drag grip, and saved order persist acro
     await expect.poll(() => taskTitles(page)).toEqual(['Carry me forward', 'Today beta']);
     const filtSrc = page.getByRole('button', { name: 'Reorder Today beta' });
     const filtDst = page.locator('.task-item').first();
+    await filtSrc.scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     const fSrcBox = await filtSrc.boundingBox();
     const fDstBox = await filtDst.boundingBox();
+    const dragInfo = await page.evaluate(({ sx, sy, dx, dy }) => {
+      const hit = document.elementFromPoint(sx, sy);
+      return {
+        scrollY: window.scrollY,
+        hitTag: hit ? `${hit.tagName}.${hit.className}` : null,
+        hitLabel: hit?.closest('button')?.getAttribute('aria-label') || null,
+        sx, sy, dx, dy,
+      };
+    }, {
+      sx: fSrcBox.x + fSrcBox.width / 2,
+      sy: fSrcBox.y + fSrcBox.height / 2,
+      dx: fDstBox.x + fDstBox.width / 2,
+      dy: fDstBox.y + 4,
+    });
+    console.log('Filtered drag info:', JSON.stringify(dragInfo));
     await page.mouse.move(fSrcBox.x + fSrcBox.width / 2, fSrcBox.y + fSrcBox.height / 2);
     await page.mouse.down();
     await page.mouse.move(fDstBox.x + fDstBox.width / 2, fDstBox.y + 4, { steps: 6 });
