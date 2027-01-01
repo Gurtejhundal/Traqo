@@ -44,6 +44,7 @@ html {
     min-width: 320px;
     background: var(--canvas);
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
 }
 
 body {
@@ -2960,11 +2961,29 @@ h4 { letter-spacing: -0.012em; line-height: 1.32; }
 .custom-checkbox { border-radius: 6px; }
 .progress-bar, .section-card-progress, .today-badge, .status-current { border-radius: var(--radius-pill); }
 
-.nav-link-container, .continue-card, .roadmap-row, .section-overview-card {
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 300ms var(--spring), box-shadow 240ms ease;
+.nav-companion-slot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    justify-self: end;
+    min-width: 48px;
+    min-height: 40px;
 }
-.nav-link-container:active, .dropdown-item:active {
+
+.nav-link-container {
+    white-space: nowrap;
+    flex: 0 0 auto;
+    user-select: none;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+.nav-link-container:active {
+    transform: none;
+}
+.dropdown-item:active {
     transform: scale(1.024, 0.976);
+}
+.continue-card, .roadmap-row, .section-overview-card {
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 300ms var(--spring), box-shadow 240ms ease;
 }
 .continue-card:active, .roadmap-row:active, .section-overview-card:active, .daily-card:active {
     transform: scale(1.016, 0.984);
@@ -3007,4 +3026,108 @@ h4 { letter-spacing: -0.012em; line-height: 1.32; }
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     backdrop-filter: blur(18px) saturate(160%);
     box-shadow: 0 10px 26px rgba(15, 15, 15, 0.06), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+
+/* Centralized Apple-inspired motion system */
+:root {
+    --motion-fast: 160ms;
+    --motion-base: 280ms;
+    --motion-slow: 400ms;
+    --ease-decel: cubic-bezier(0.22, 1, 0.36, 1);
+    interpolate-size: allow-keywords;
+}
+
+/* Shared-element sliding indicator behind active nav links, tabs, and segmented controls */
+.sliding-group {
+    position: relative;
+}
+.sliding-group > * {
+    position: relative;
+    z-index: 1;
+}
+.sliding-group::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    left: 0;
+    top: 0;
+    width: var(--pill-w, 0px);
+    height: var(--pill-h, 0px);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    box-shadow: 0 2px 8px rgba(15, 15, 15, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px var(--border);
+    opacity: var(--pill-opacity, 0);
+    transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0);
+    will-change: transform, width;
+    pointer-events: none;
+}
+.sliding-group.nav-links::before {
+    border-radius: var(--radius-control);
+    background: rgba(25, 25, 25, 0.065);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 0 0 1px rgba(25, 25, 25, 0.05);
+}
+.sliding-group[data-pill-dragging="true"] {
+    cursor: grabbing;
+}
+.sliding-group[data-pill-ready="true"]::before {
+    transition: opacity var(--motion-fast) ease;
+}
+.sliding-group[data-pill-ready="true"] > .active {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+@supports (corner-shape: squircle) {
+    .sliding-group::before { corner-shape: squircle; }
+}
+
+/* Smooth route, view-mode, and tab panel transitions (user-triggered, no initial-load bloat) */
+@media (prefers-reduced-motion: no-preference) {
+    .route-enter {
+        animation: route-slide var(--motion-slow) var(--ease-decel);
+    }
+    .panel-switch {
+        animation: panel-glide var(--motion-base) var(--ease-decel);
+    }
+    .stagger-item {
+        animation: item-settle var(--motion-base) var(--ease-decel) both;
+        animation-delay: calc(var(--stagger-i, 0) * 24ms);
+    }
+    .inline-error, .error-message, .daily-card {
+        animation: panel-glide var(--motion-base) var(--ease-decel);
+    }
+    .roadmap-row.is-exiting {
+        overflow: hidden;
+        opacity: 0;
+        transform: translateX(-10px) scale(0.97);
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        border-bottom-color: transparent;
+        pointer-events: none;
+        transition: opacity 200ms ease, transform 220ms var(--ease-decel), max-height 220ms var(--ease-decel), padding 220ms var(--ease-decel);
+    }
+    details::details-content {
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+        transition: block-size var(--motion-base) var(--ease-decel), opacity var(--motion-fast) ease, content-visibility var(--motion-base) allow-discrete;
+    }
+    details[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+    }
+}
+@keyframes route-slide {
+    from { opacity: 0.4; transform: translate3d(0, 8px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes panel-glide {
+    from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.992); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes item-settle {
+    from { opacity: 0; transform: translate3d(0, 5px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
 }

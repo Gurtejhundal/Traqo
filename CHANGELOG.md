@@ -2,6 +2,18 @@
 
 All notable changes to Traqo Desktop are documented here.
 
+## 2.4.0 — Magnetic Navigation Pill, Static Navbar & Motion System
+
+### Added
+- **Magnetic, elastic dual-edge pill (`magneticPill.js`, `useSlidingIndicator.js`):** Single persistent `::before` Liquid Glass selection pill driven by independent leading (`k=360, d=29`) and trailing (`k=205, d=24`) springs across `Navbar`, `Import` tabs, `Overview`/`Focus`, and `All`/`Open`/`Done`. Supports rapid mid-flight reversals with continuous momentum and pointer drag-to-scrub with magnetic snapping.
+- **Motion & transition system:** Centralized motion tokens, `interpolate-size: allow-keywords` + native `details::details-content` smooth expand/collapse on both open and close, route/tab/section panel transitions (never animating initial mount), discrete dialog open/close transitions (`@starting-style` + `allow-discrete`), smooth roadmap delete exit (`.is-exiting`), and capped staggered reveals.
+
+### Fixed
+- **Static navbar during rapid switching:** Added `scrollbar-gutter: stable` on `html`, locked a fixed-size `.nav-companion-slot` in `Navbar.jsx`, and removed `:active` squash deformation from `.nav-link-container` so the header stays completely stationary when clicking fast between `Library` and `New`.
+
+### Changed
+- Bumped package, lockfile, and Rust workspace versions to `2.4.0`.
+
 ## 2.3.0 — Overview Scroll Stack, Squircle Curvature & Apple Typography
 
 ### Added

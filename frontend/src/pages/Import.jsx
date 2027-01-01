@@ -7,6 +7,7 @@ import { AlertCircle, FileText, FileUp, Upload, X } from 'lucide-react'
 import { API_URL, LOCAL_USER_ID } from '../config'
 import { getApiErrorMessage } from '../utils/apiErrors'
 import { MAX_ROADMAP_NAME_LENGTH, MAX_ROADMAP_TEXT_LENGTH } from '../utils/roadmapLimits'
+import { useSlidingIndicator } from '../utils/useSlidingIndicator'
 
 const SUPPORTED_FILE_COPY = 'PDF, DOCX, TXT, Markdown, JSON, CSV, and YAML · 8 MB maximum'
 const MAX_FILE_BYTES = 8 * 1024 * 1024
@@ -33,6 +34,7 @@ export default function Import() {
     const [rawText, setRawText] = useState('')
     const [selectedFile, setSelectedFile] = useState(null)
     const [sourceMode, setSourceMode] = useState('file')
+    const switchRef = useSlidingIndicator(sourceMode)
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
 
@@ -142,7 +144,7 @@ export default function Import() {
 
                 <Rulebook />
 
-                <div className="import-source-switch" role="tablist" aria-label="Roadmap import source">
+                <div className="import-source-switch sliding-group" ref={switchRef} role="tablist" aria-label="Roadmap import source">
                     <button
                         type="button"
                         role="tab"
@@ -183,7 +185,7 @@ export default function Import() {
                 </div>
 
                 {sourceMode === 'file' ? (
-                    <div className="form-group">
+                    <div className="form-group panel-switch" key="file">
                         <label htmlFor="roadmap-file">Document</label>
                         <label
                             className={`file-dropzone ${selectedFile ? 'has-file' : ''}`}
@@ -209,7 +211,7 @@ export default function Import() {
                         )}
                     </div>
                 ) : (
-                    <div className="form-group">
+                    <div className="form-group panel-switch" key="text">
                         <label htmlFor="roadmap-text">Plan content</label>
                         <textarea
                             id="roadmap-text"

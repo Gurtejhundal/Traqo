@@ -105,13 +105,3 @@
     font-family: inherit;
 }
 .week-overview-group .section-grid { padding-left: 18px; }
-@media (prefers-reduced-motion: no-preference) {
-    .toc-list details[open] > .toc-week-items,
-    .week-overview-group[open] > .section-grid {
-        animation: tree-reveal 260ms var(--spring-soft);
-    }
-}
-@keyframes tree-reveal {
-    from { opacity: 0.2; transform: translateY(-4px) scaleY(0.97); transform-origin: top; }
-    to { opacity: 1; transform: translateY(0) scaleY(1); }
-}

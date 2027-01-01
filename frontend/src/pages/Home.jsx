@@ -10,6 +10,7 @@ export default function Home() {
     const [roadmaps, setRoadmaps] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [removingId, setRemovingId] = useState(null)
 
     const fetchRoadmaps = useCallback(async () => {
         try {
@@ -39,7 +40,11 @@ export default function Home() {
             await axios.delete(`${API_URL}/roadmaps/${id}`, {
                 headers: { 'X-Local-User-Id': LOCAL_USER_ID },
             })
-            setRoadmaps((current) => current.filter((roadmap) => roadmap.id !== id))
+            setRemovingId(id)
+            window.setTimeout(() => {
+                setRoadmaps((current) => current.filter((roadmap) => roadmap.id !== id))
+                setRemovingId((curr) => (curr === id ? null : curr))
+            }, 220)
         } catch (deleteError) {
             console.error('Failed to delete roadmap', deleteError)
             setError('The roadmap could not be deleted. Try again.')
@@ -86,7 +91,7 @@ export default function Home() {
                         </div>
                     ) : (
                         <div className="roadmap-list">
-                            {roadmaps.map((roadmap) => {
+                            {roadmaps.map((roadmap, index) => {
                                 const totalTasks = roadmap.total_tasks || 0
                                 const completedTasks = roadmap.completed_tasks || 0
                                 const percentage = totalTasks > 0
@@ -94,7 +99,11 @@ export default function Home() {
                                     : 0
 
                                 return (
-                                    <div className="roadmap-row" key={roadmap.id}>
+                                    <div
+                                        className={`roadmap-row stagger-item ${removingId === roadmap.id ? 'is-exiting' : ''}`}
+                                        style={{ '--stagger-i': Math.min(index, 8) }}
+                                        key={roadmap.id}
+                                    >
                                         <Link to={`/roadmap/${roadmap.id}`} className="roadmap-row-link" aria-label={`Open ${roadmap.name}`} />
                                         <span className="document-icon" aria-hidden="true"><FileText size={17} /></span>
                                         <span className="roadmap-row-main">

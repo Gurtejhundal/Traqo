@@ -1,6 +1,7 @@
 import TaskGrip from '../components/TaskGrip'
 import { schedule, localDay, weekGroups } from '../utils/schedule'
 import { computeStackTarget, stackCardStyle } from '../utils/scrollStack'
+import { useSlidingIndicator } from '../utils/useSlidingIndicator'
 import { DateContents, CarryCard, DayPreview } from '../components/DateContents'
 import { useCallback, useDeferredValue, useMemo, useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
@@ -244,6 +245,8 @@ export default function RoadmapView() {
     const [isSavingName, setIsSavingName] = useState(false)
     const roadmapRef = useRef(null)
     const overviewStackRef = useRef(null)
+    const viewModeRef = useSlidingIndicator(viewMode)
+    const statusFilterRef = useSlidingIndicator(statusFilter)
     const tocPanelRef = useRef(null)
     const tocTriggerRef = useRef(null)
     const exportMenuRef = useRef(null)
@@ -1269,7 +1272,7 @@ export default function RoadmapView() {
 
                 <div className="roadmap-tools" data-html2canvas-ignore>
                     <div className="view-mode-row">
-                        <div className="segmented-control view-mode-control" role="group" aria-label="Roadmap view">
+                        <div className="segmented-control view-mode-control sliding-group" ref={viewModeRef} role="group" aria-label="Roadmap view">
                             <button
                                 type="button"
                                 className={viewMode === 'overview' ? 'active' : ''}
@@ -1311,7 +1314,7 @@ export default function RoadmapView() {
                     </div>
 
                     <div className="tool-row">
-                        <div className="segmented-control" role="group" aria-label="Task status filter">
+                        <div className="segmented-control sliding-group" ref={statusFilterRef} role="group" aria-label="Task status filter">
                             {statusFilters.map((filter) => (
                                 <button
                                     key={filter.value}
@@ -1338,7 +1341,7 @@ export default function RoadmapView() {
             <ImportedDocument elements={documentElements} />
 
             {viewMode === 'overview' ? (
-                <section className="roadmap-overview" aria-label="Roadmap section overview">
+                <section className="roadmap-overview panel-switch" key="overview" aria-label="Roadmap section overview">
                     {resumeEntry && resumeTask && (
                         <button type="button" className="continue-card" onClick={() => goToGroup(resumeEntry[0])}>
                             <span className="continue-icon"><ArrowRight size={20} /></span>
@@ -1451,7 +1454,7 @@ export default function RoadmapView() {
                     )}
                 </section>
             ) : (
-                <div className="timeline">
+                <div className="timeline panel-switch" key={`focus:${activeGroup}`}>
                     {showingToday && plan.pending.length > 0 && <CarryCard key={today + id} tasks={plan.pending} today={today} save={review} />}
                     {activeGroup && <nav className="focus-navigation" aria-label="Section navigation" data-html2canvas-ignore>
                         <button
@@ -1536,7 +1539,8 @@ export default function RoadmapView() {
                                                 return (
                                                     <div
                                                         key={task.id}
-                                                        className={`task-item ${task.is_done ? 'done' : ''}`}
+                                                        className={`task-item stagger-item ${task.is_done ? 'done' : ''}`}
+                                                        style={{ '--stagger-i': Math.min(index, 8) }}
                                                     >
                                                         <div className="task-controls">
                                                             <TaskGrip task={task} tasks={groupTasks} move={moveTask}

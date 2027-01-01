@@ -2,9 +2,12 @@ import { Link, useLocation } from 'react-router-dom'
 import { Plus, Library } from 'lucide-react'
 import TraqoLogo from './TraqoLogo'
 import { StudyMenu } from './Study'
+import { useSlidingIndicator } from '../utils/useSlidingIndicator'
 
 export default function Navbar() {
     const location = useLocation()
+    const isImport = location.pathname === '/import'
+    const navRef = useSlidingIndicator(isImport ? 'import' : 'library')
     const links = [
         { path: '/', label: 'Library', icon: Library },
         { path: '/import', label: 'New', icon: Plus },
@@ -21,7 +24,7 @@ export default function Navbar() {
                     </span>
                 </Link>
 
-                <nav className="nav-links" aria-label="Primary navigation">
+                <nav className="nav-links sliding-group" ref={navRef} aria-label="Primary navigation">
                     {links.map((link) => {
                         const isLibraryRoute = link.path === '/' && (
                             location.pathname === '/' ||
@@ -43,7 +46,9 @@ export default function Navbar() {
                     })}
                 </nav>
 
-                {location.pathname !== '/' && <StudyMenu />}
+                <div className="nav-companion-slot">
+                    {location.pathname !== '/' && <StudyMenu />}
+                </div>
             </div>
         </header>
     )
