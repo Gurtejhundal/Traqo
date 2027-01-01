@@ -996,7 +996,7 @@ checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 
 [[package]]
 name = "traqo-core"
-version = "2.1.0"
+version = "2.2.0"
 dependencies = [
  "base64",
  "chrono",
@@ -1011,7 +1011,7 @@ dependencies = [
 
 [[package]]
 name = "traqo-mcp"
-version = "2.1.0"
+version = "2.2.0"
 dependencies = [
  "rusqlite",
  "serde_json",
@@ -1019,7 +1019,7 @@ dependencies = [
 
 [[package]]
 name = "traqo-server"
-version = "2.1.0"
+version = "2.2.0"
 dependencies = [
  "axum",
  "chrono",

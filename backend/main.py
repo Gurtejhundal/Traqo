@@ -83,7 +83,7 @@ def _allowed_cors_origins() -> List[str]:
         "http://127.0.0.1:4173",
         "http://localhost:4173",
     }
-    configured = os.getenv("TRAQU_CORS_ORIGINS", "")
+    configured = os.getenv("TRAQO_CORS_ORIGINS") or os.getenv("TRAQU_CORS_ORIGINS", "")
     origins.update(origin.strip().rstrip("/") for origin in configured.split(",") if origin.strip())
     frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
     if frontend_url:

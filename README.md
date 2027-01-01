@@ -142,7 +142,7 @@ Measured locally on **Windows x64** (3-run median, pure `Traqo + Pip` Python 3.1
 | Loaded RSS (10×40-task imports) | `76.39 MB` | `10.35 MB` | **7.4× lower** |
 | 10×40-task import latency | `409.4 ms` | `144.7 ms` | **2.8× faster** |
 
-`traqo-mcp` is a standalone `3.14 MB` zero-extra-dependency Rust stdio MCP server (`roadmap_rules`, `list_roadmaps`, `roadmap_progress`) matching `scripts/traqo_mcp.py` 9/9 over JSON-RPC. Layout-aware PDF import keeps `pdfplumber`/`pypdfium2` via the focused `traqu-pdf-helper` sidecar so tables and outline semantics stay identical.
+`traqo-mcp` is a standalone `3.14 MB` zero-extra-dependency Rust stdio MCP server (`roadmap_rules`, `list_roadmaps`, `roadmap_progress`) matching `scripts/traqo_mcp.py` 9/9 over JSON-RPC. Layout-aware PDF import keeps `pdfplumber`/`pypdfium2` via the focused `traqo-pdf-helper` sidecar so tables and outline semantics stay identical.
 
 ## A little less friction. A little more follow-through.
 
@@ -177,7 +177,7 @@ Traqo exposes three **read-only** stdio MCP tools (`roadmap_rules`, `list_roadma
 
 ## Run from source
 
-For development, use **Node.js 24**, **Rust stable** (`rustfmt`, `clippy`), and **Python 3.12** (used for building `traqu-pdf-helper` and running differential reference tests):
+For development, use **Node.js 24**, **Rust stable** (`rustfmt`, `clippy`), and **Python 3.12** (used for building `traqo-pdf-helper` and running differential reference tests):
 
 ```bash
 npm ci
@@ -195,12 +195,12 @@ Build an installer for your current OS with `npm run dist`. Output goes into `re
 | Run the web app and API separately, or use the Windows browser launcher | [Development guide](docs/DEVELOPMENT.md) |
 | Source and regeneration notes for these animations | [README media](docs/readme/README.md) |
 
-React + Vite for the workspace and Pip companion. Rust (`axum`, `tokio`, `rusqlite`) for the local desktop engine and MCP server, plus `traqu-pdf-helper` (`pdfplumber`) for layout-aware PDF import. Electron 45 for the desktop shell.
+React + Vite for the workspace and Pip companion. Rust (`axum`, `tokio`, `rusqlite`) for the local desktop engine and MCP server, plus `traqo-pdf-helper` (`pdfplumber`) for layout-aware PDF import. Electron 45 for the desktop shell.
 
 <details>
 <summary>Practical limits, platform scope & rollback</summary>
 
-- **PDFs:** Selectable text is required; scanned image PDFs need OCR before import. `traqu-pdf-helper` still bundles Python `pdfplumber`/`pypdfium2` to preserve visual table/outline fidelity.
+- **PDFs:** Selectable text is required; scanned image PDFs need OCR before import. `traqo-pdf-helper` still bundles Python `pdfplumber`/`pypdfium2` to preserve visual table/outline fidelity.
 - **Tauri 2:** Evaluated in [`rust/research/tauri-evaluation.md`](rust/research/tauri-evaluation.md); Electron 45 is retained for v2.0.0 so header-injected tokens, `will-download`, floating Pip transparency, cursor gaze, system idle pause, audio autoplay, and cross-OS Chromium rendering stay identical.
 - **`rust-anything` obligations:** `obligations --check` on `backend/` exits `1` (`338` uncovered items + `5` unattested families; `0` waived/attested). See [`rust/research/obligations-report.md`](rust/research/obligations-report.md).
 - **Web & Android scope:** Pure `Traqo + Pip` retains `vercel.json` web deployment (`frontend/` + Python `backend/main.py` with `DATABASE_URL` SQLite/PostgreSQL). There is **no Android / Capacitor project** in this baseline.

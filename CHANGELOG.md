@@ -2,6 +2,21 @@
 
 All notable changes to Traqo Desktop are documented here.
 
+## 2.2.0 — Week Tree Navigation, Smooth Drag, Pip Drift Fix & Liquid Glass Motion
+
+### Added
+- **Collapsible week tree in sidebar & overview:** Dated roadmaps whose section labels use `Week X / Day Y` now group into expandable week headings inside both the Contents sidebar (`Past (N)` expands into past weeks; the current week opens automatically) and the Overview section index, sharing one `weekGroups()` helper in `frontend/src/utils/schedule.js`. Undated and non-`Week / Day` roadmaps stay unchanged.
+- **Spring-based Liquid Glass microinteractions:** Added frosted glass surfaces, wine `#500b1b` accent tokens, elastic squash-and-stretch press feedback, subtle overshoot release, fluid spring progress bars, checkbox pop, and animated `<details>` chevron/tree reveals on existing controls (all respecting `prefers-reduced-motion`).
+
+### Fixed
+- **Smooth 6-dot task dragging:** Upgraded `TaskGrip.jsx` to 60fps `requestAnimationFrame` + `translate3d` GPU transforms so the dragged task lifts under the cursor while sibling rows slide smoothly out of the way, preserving filtered task positions and keyboard reordering.
+- **Pip floating window downward drift:** Fixed `desktop/companion.cjs` to round window coordinates and use `setBounds({ x, y, width, height })` with fixed DIP dimensions instead of `setPosition()`, preventing Windows HiDPI scaling creep while dragging Pip.
+- **Wine accent on status indicators:** Highlighted `Today`, `Current`, active sidebar items, `Tomorrow`/next-day previews, carried-from labels, and overview progress bars with the app's existing wine `#500b1b` accent.
+- **Consistent `Traqo` internal naming:** Renamed `traqu-pdf-helper` to `traqo-pdf-helper` across build/CI/server code and preferred `TRAQO_CORS_ORIGINS` / `TRAQO_TEST_DATABASE_URL` (keeping `TRAQU_*` env vars as fallbacks). GitHub repository URLs remain unchanged so existing links keep working.
+
+### Changed
+- Bumped package, lockfile, and Rust workspace versions to `2.2.0`.
+
 ## 2.1.0 — Dated Roadmaps, Carry-Over Review & Drag Reordering
 
 ### Added

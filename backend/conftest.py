@@ -4,10 +4,10 @@ import tempfile
 
 
 _temporary_database_dir = None
-test_database_url = os.getenv("TRAQU_TEST_DATABASE_URL")
+test_database_url = os.getenv("TRAQO_TEST_DATABASE_URL") or os.getenv("TRAQU_TEST_DATABASE_URL")
 
 if not test_database_url:
-    _temporary_database_dir = tempfile.TemporaryDirectory(prefix="traqu-tests-")
+    _temporary_database_dir = tempfile.TemporaryDirectory(prefix="traqo-tests-")
     database_path = Path(_temporary_database_dir.name) / "roadmap-test.db"
     test_database_url = f"sqlite:///{database_path.as_posix()}"
 

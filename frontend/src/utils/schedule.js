@@ -2,6 +2,27 @@ export function localDay(now = new Date()) {
     return [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-')
 }
 
+export function weekGroups(days) {
+    const groups = []
+    const byKey = new Map()
+    for (const day of days) {
+        const match = /^(.+?)\s*\/\s*(.+)$/.exec(day.title || '')
+        const heading = match ? match[1].trim() : ''
+        const label = match ? match[2].trim() : day.title
+        const key = heading ? heading.toLowerCase() : `__day__${day.group}`
+        let entry = byKey.get(key)
+        if (!entry) {
+            entry = { key, title: heading, days: [], taskCount: 0, doneCount: 0 }
+            byKey.set(key, entry)
+            groups.push(entry)
+        }
+        entry.days.push({ ...day, label })
+        entry.taskCount += day.tasks?.length || 0
+        entry.doneCount += (day.tasks || []).filter(t => t.is_done).length
+    }
+    return groups
+}
+
 export function schedule(entries, today) {
     const days = entries.map(([group, tasks]) => ({
         group, tasks, date: tasks[0]?.scheduled_date || '',

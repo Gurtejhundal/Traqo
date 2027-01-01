@@ -1,25 +1,52 @@
 import { useState } from 'react'
+import { weekGroups } from '../utils/schedule'
 import './dated.css'
 
 export function DateContents({ plan, today, active, open, search }) {
     const query = search.trim().toLowerCase()
     const matches = day => (day.title + ' ' + day.date).toLowerCase().includes(query)
     const past = plan.past.filter(matches)
-    const item = day => (
-        <button key={day.group} type="button" className={`toc-item ${day.group === active ? 'active' : ''}`}
-            onClick={() => open(day.group)}>
-            <span>{day.title}</span>
-            <small>{day.date === today ? 'Today' : day.date && !day.title.includes(day.date) ? day.date : ''}</small>
-        </button>
-    )
+    const upcoming = plan.days.filter(day => (!day.date || day.date >= today) && matches(day))
+    const item = day => {
+        const isToday = day.date === today
+        const text = day.label || day.title
+        const meta = isToday ? 'Today' : day.date && !text.includes(day.date) ? day.date : ''
+        return (
+            <button key={day.group} type="button" className={`toc-item ${day.group === active ? 'active' : ''} ${isToday ? 'is-today' : ''}`}
+                onClick={() => open(day.group)}>
+                <span>{text}</span>
+                {meta && <small className={isToday ? 'today-badge' : ''}>{meta}</small>}
+            </button>
+        )
+    }
+    const renderWeeks = (days, isPastSection) => weekGroups(days).map(week => {
+        if (!week.title) return week.days.map(day => (
+            <div key={day.group} className={!isPastSection && day.date > today ? 'later-day' : ''}>{item(day)}</div>
+        ))
+        const hasToday = week.days.some(day => day.date === today)
+        const hasActive = week.days.some(day => day.group === active)
+        const futureWeek = !isPastSection && week.days.every(day => day.date > today)
+        return (
+            <details key={`${query}:${week.key}`} className={`toc-week ${hasToday ? 'is-current-week' : ''} ${futureWeek ? 'later-day' : ''}`}
+                open={!!query || hasToday || hasActive}>
+                <summary>
+                    <span>{week.title}</span>
+                    <small className={hasToday ? 'today-badge' : ''}>{hasToday ? 'Current' : `${week.doneCount}/${week.taskCount}`}</small>
+                </summary>
+                <div className="toc-week-items">{week.days.map(item)}</div>
+            </details>
+        )
+    })
     return <>
-        {!!past.length && <details key={query} open={!!query || past.some(day => day.group === active)}>
+        {!!past.length && <details key={`past:${query}`} className="toc-past" open={!!query || past.some(day => day.group === active)}>
             <summary>Past ({past.length})</summary>
-            {past.map(item)}
+            <div className="toc-week-items">{renderWeeks(past, true)}</div>
         </details>}
-        {!plan.current && !query && <button className="toc-item" onClick={() => open('')}>Today · No tasks</button>}
-        {plan.days.filter(day => (!day.date || day.date >= today) && matches(day)).map(day =>
-            <div key={day.group} className={day.date > today ? 'later-day' : ''}>{item(day)}</div>)}
+        {!plan.current && !query && <button className="toc-item is-today" onClick={() => open('')}>
+            <span>Today · No tasks</span>
+            <small className="today-badge">Today</small>
+        </button>}
+        {renderWeeks(upcoming, false)}
     </>
 }
 

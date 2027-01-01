@@ -27,8 +27,8 @@ function attachCompanion(main, origin) {
   function onScreen(point) {
     const area = screen.getDisplayNearestPoint(point).workArea
     return {
-      x: Math.max(area.x, Math.min(point.x, area.x + area.width - size.width)),
-      y: Math.max(area.y, Math.min(point.y, area.y + area.height - size.height)),
+      x: Math.round(Math.max(area.x, Math.min(point.x, area.x + area.width - size.width))),
+      y: Math.round(Math.max(area.y, Math.min(point.y, area.y + area.height - size.height))),
     }
   }
   function openWorkspace() {
@@ -55,8 +55,9 @@ function attachCompanion(main, origin) {
 
   function showPet() {
     const area = screen.getDisplayMatching(main.getBounds()).workArea
+    position = onScreen(position || { x: area.x + area.width - 156, y: area.y + area.height - 176 })
     pet = new BrowserWindow({
-      ...size, ...onScreen(position || { x: area.x + area.width - 156, y: area.y + area.height - 176 }),
+      ...size, ...position,
       frame: false, transparent: true, alwaysOnTop: true, skipTaskbar: true,
       resizable: false, show: false, hasShadow: false, maximizable: false,
       webPreferences: { preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, autoplayPolicy: 'no-user-gesture-required' },
@@ -106,7 +107,8 @@ function attachCompanion(main, origin) {
         event.senderFrame !== event.sender.mainFrame || !isWorkspaceURL(event.senderFrame.url, origin)) return
     if (type === 'open') return openWorkspace()
     if (overlay && type === 'drag-start') {
-      drag = { cursor: screen.getCursorScreenPoint(), bounds: pet.getBounds() }
+      const origin = position ? { x: position.x, y: position.y } : pet.getBounds()
+      drag = { cursor: screen.getCursorScreenPoint(), bounds: { x: Math.round(origin.x), y: Math.round(origin.y) } }
       return
     }
     if (overlay && drag && type === 'drag-move') {
@@ -115,7 +117,8 @@ function attachCompanion(main, origin) {
         x: drag.bounds.x + cursor.x - drag.cursor.x,
         y: drag.bounds.y + cursor.y - drag.cursor.y,
       })
-      pet.setPosition(position.x, position.y)
+      // Use setBounds with fixed DIP size so Windows HiDPI scaling never creeps height/y downward.
+      pet.setBounds({ x: position.x, y: position.y, width: size.width, height: size.height })
       return
     }
     if (overlay && drag && type === 'drag-end') {

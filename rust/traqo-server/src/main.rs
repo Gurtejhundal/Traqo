@@ -58,16 +58,16 @@ fn discover_pdf_helper(backend_dir: &FsPath) -> Option<(PathBuf, Vec<String>)> {
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             let exe_name = if cfg!(windows) {
-                "traqu-pdf-helper.exe"
+                "traqo-pdf-helper.exe"
             } else {
-                "traqu-pdf-helper"
+                "traqo-pdf-helper"
             };
             let sibling = dir.join(exe_name);
             if sibling.is_file() {
                 return Some((sibling, Vec::new()));
             }
             if let Some(parent) = dir.parent() {
-                let nested = parent.join("traqu-pdf-helper").join(exe_name);
+                let nested = parent.join("traqo-pdf-helper").join(exe_name);
                 if nested.is_file() {
                     return Some((nested, Vec::new()));
                 }

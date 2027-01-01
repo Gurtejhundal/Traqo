@@ -11,12 +11,107 @@
     font-size: 14px;
     text-align: left;
     overflow-wrap: anywhere;
+    transition: transform 320ms var(--spring), background-color 180ms ease, border-color 180ms ease, box-shadow 240ms ease;
 }
 .daily-card > div, .daily-card label { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .daily-card label { margin-top: 10px; }
-.daily-card summary, .toc-list summary, .day-preview { cursor: pointer; }
-.toc-list summary { padding: 10px; font-size: 14px; }
+.daily-card summary, .toc-list summary, .day-preview, .week-overview-group > summary { cursor: pointer; }
+.toc-list summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+    list-style: none;
+    color: var(--text);
+    transition: background-color 160ms ease, color 160ms ease, transform 240ms var(--spring);
+}
+.toc-list summary::-webkit-details-marker,
+.week-overview-group > summary::-webkit-details-marker { display: none; }
+.toc-list summary::before,
+.week-overview-group > summary::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-right: 1.5px solid var(--text-muted);
+    border-bottom: 1.5px solid var(--text-muted);
+    transform: rotate(-45deg);
+    transition: transform 280ms var(--spring), border-color 160ms ease;
+}
+.toc-list details[open] > summary::before,
+.week-overview-group[open] > summary::before {
+    transform: rotate(45deg);
+    border-color: var(--wine);
+}
+.toc-list summary > span { margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toc-list summary > small { color: var(--text-muted); font-size: 10px; font-weight: 600; flex: none; }
+.toc-list summary:hover { background: var(--hover); }
+.toc-list summary:active { transform: scale(0.985, 0.96); }
+.toc-week.is-current-week > summary { color: var(--wine); background: var(--wine-soft); }
+.toc-week.is-current-week > summary::before { border-color: var(--wine); }
+.toc-week-items {
+    display: grid;
+    gap: 2px;
+    margin: 2px 0 6px 10px;
+    padding-left: 8px;
+    border-left: 1px solid var(--border);
+}
+.toc-past > .toc-week-items { border-left-color: var(--border-strong); }
+.toc-item.is-today:not(.active) { color: var(--wine); font-weight: 600; }
+.toc-item .today-badge, .toc-list summary .today-badge {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--wine-soft);
+    color: var(--wine);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+.toc-item.active .today-badge {
+    background: var(--wine);
+    color: var(--canvas);
+}
 .later-day .toc-item:not(.active), .day-preview span, .carry-source { color: var(--text-secondary); }
 .day-preview { border-style: dashed; }
-.day-preview:hover { background: var(--hover); }
-.carry-source { margin-inline-start: 8px; font-size: 12px; }
+.day-preview strong { color: var(--wine); }
+.day-preview:hover { background: var(--wine-soft); border-color: var(--wine-ring); transform: translateY(-1px); }
+.carry-source { margin-inline-start: 8px; font-size: 12px; color: var(--wine); }
+.week-overview-group { border-bottom: 1px solid var(--border); }
+.week-overview-group > summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(80px, 140px) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 8px;
+    font-size: 14px;
+    font-weight: 650;
+    list-style: none;
+    color: var(--text);
+    transition: background-color 160ms ease, color 160ms ease, transform 240ms var(--spring);
+}
+.week-overview-group > summary:hover { background: var(--surface); }
+.week-overview-group.is-current-week > summary { color: var(--wine); background: var(--wine-soft); }
+.week-overview-group.is-current-week > summary::before { border-color: var(--wine); }
+.week-overview-group > summary > small { color: var(--text-muted); font-size: 11px; font-weight: 600; font-family: "SFMono-Regular", Consolas, monospace; }
+.week-overview-group > summary .today-badge {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--wine);
+    color: var(--canvas);
+    font-family: inherit;
+}
+.week-overview-group .section-grid { padding-left: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+    .toc-list details[open] > .toc-week-items,
+    .week-overview-group[open] > .section-grid {
+        animation: tree-reveal 260ms var(--spring-soft);
+    }
+}
+@keyframes tree-reveal {
+    from { opacity: 0.2; transform: translateY(-4px) scaleY(0.97); transform-origin: top; }
+    to { opacity: 1; transform: translateY(0) scaleY(1); }
+}

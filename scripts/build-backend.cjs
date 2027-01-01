@@ -38,7 +38,7 @@ console.log(`Packaged Rust MCP: ${outMcpExe}`);
 
 // 2. Build the lightweight layout-aware PDF helper (pdfplumber/pypdfium2 bridge).
 run(python, [
-  '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir', '--name', 'traqu-pdf-helper',
+  '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir', '--name', 'traqo-pdf-helper',
   '--distpath', 'dist/backend', '--workpath', 'build/pyinstaller-pdf', '--specpath', 'build',
   '--paths', 'backend', '--collect-all', 'pdfplumber', '--collect-all', 'pypdfium2',
   'backend/pdf_cli.py',

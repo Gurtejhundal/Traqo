@@ -1,6 +1,6 @@
 # Traqo desktop
 
-Traqo's desktop edition packages the existing React workspace, Pip companion, and a native Rust API/database engine (`traqo-server`) together. Layout-aware PDF import uses a focused `traqu-pdf-helper` sidecar (`pdfplumber` / `pypdfium2`). It runs offline without an account, an internet connection, Node.js, or Python installed on the user's computer.
+Traqo's desktop edition packages the existing React workspace, Pip companion, and a native Rust API/database engine (`traqo-server`) together. Layout-aware PDF import uses a focused `traqo-pdf-helper` sidecar (`pdfplumber` / `pypdfium2`). It runs offline without an account, an internet connection, Node.js, or Python installed on the user's computer.
 
 ## Architecture and choice of framework
 
@@ -21,7 +21,7 @@ flowchart LR
     B --> D[Native Rust service traqo-backend]
     C -->|Same-origin /api requests| D
     D --> E[SQLite in user-data folder]
-    D -->|PDF uploads only| F[traqu-pdf-helper sidecar]
+    D -->|PDF uploads only| F[traqo-pdf-helper sidecar]
     D --> G[Pure-Rust DOCX / text parser]
     C --> H[Native PDF / Word save dialog]
 ```
@@ -71,7 +71,7 @@ This is a single-user desktop workspace. SQLite is stored as a normal local file
 
 ## Develop and package
 
-Use Node.js 24, Rust stable (`rustfmt`, `clippy`), and Python 3.12 (only needed for building `traqu-pdf-helper` and running differential/backend reference tests).
+Use Node.js 24, Rust stable (`rustfmt`, `clippy`), and Python 3.12 (only needed for building `traqo-pdf-helper` and running differential/backend reference tests).
 
 ```bash
 npm ci
@@ -82,14 +82,14 @@ npm start
 `setup` creates `.venv-desktop`, installs the Python dependencies, and installs the frontend's locked dependency tree. Set `TRAQO_PYTHON` to the Python executable used to create the environment if your system does not expose `python3` (Unix) or `python` (Windows). `TRAQO_BACKEND_PYTHON` is an optional override for an already provisioned backend interpreter; `TRAQO_RUST_BACKEND_BIN` lets source Electron runs launch a compiled `traqo-server` binary directly.
 
 ```bash
-npm run build    # Compiled frontend, native Rust traqo-backend, and traqu-pdf-helper sidecar
+npm run build    # Compiled frontend, native Rust traqo-backend, and traqo-pdf-helper sidecar
 npm run pack     # Unpacked desktop app in release/
 npm run dist     # Installers in release/
 ```
 
 Build on the target OS and CPU architecture. Rust binaries (`traqo-backend`, `traqo-mcp`) and the `pdfplumber`/`pypdfium2` sidecar are built natively per runner. The workflow builds all 5 desktop targets: Ubuntu 22.04 x64, Windows x64, Windows ARM64 (`windows-11-arm`), macOS arm64, and macOS Intel. Linux builds made on a newer local distribution may require newer system libraries than the Ubuntu-built artifacts.
 
-Installer output follows `Traqo-2.1.0-<os>-<arch>.<ext>`. macOS DMG and ZIP artifacts are separate for Apple Silicon and Intel. Linux builds provide AppImage and `.deb`; Windows builds provide an NSIS installer. Binary resources and `browser-pip` live outside the ASAR archive using [electron-builder extraResources](https://www.electron.build/docs/contents/).
+Installer output follows `Traqo-2.2.0-<os>-<arch>.<ext>`. macOS DMG and ZIP artifacts are separate for Apple Silicon and Intel. Linux builds provide AppImage and `.deb`; Windows builds provide an NSIS installer. Binary resources and `browser-pip` live outside the ASAR archive using [electron-builder extraResources](https://www.electron.build/docs/contents/).
 
 The workflow creates downloadable build artifacts for 30 days. It does not automatically create a public GitHub Release. Signing is disabled in the default CI workflow. Trusted Windows signatures and Apple signing/notarization must be configured before a signed public release; signing credentials are not included in this repository.
 
@@ -113,7 +113,7 @@ TRAQO_TEST_SERVER_BIN=dist/backend/traqo-backend/traqo-backend python rust/tests
 npm run test:desktop
 ```
 
-The Playwright test opens the real Electron app with an isolated profile. It checks native menu navigation, roadmap import, task progress, reload/deep links, PDF and DOCX file signatures and re-imports, restart persistence, rejection of unauthenticated API calls, hostile Host rejection, renderer isolation, and service shutdown. CI runs the same test against the packaged executable on each OS, which verifies that the bundled Rust server and `traqu-pdf-helper` sidecar work without a system Python.
+The Playwright test opens the real Electron app with an isolated profile. It checks native menu navigation, roadmap import, task progress, reload/deep links, PDF and DOCX file signatures and re-imports, restart persistence, rejection of unauthenticated API calls, hostile Host rejection, renderer isolation, and service shutdown. CI runs the same test against the packaged executable on each OS, which verifies that the bundled Rust server and `traqo-pdf-helper` sidecar work without a system Python.
 
 For headless Linux CI, use `xvfb-run --auto-servernum npm run test:desktop`. `TRAQO_TEST_NO_SANDBOX=1` applies only an explicit test launch flag on CI hosts that cannot run Chromium's sandbox. The production app does not disable its sandbox.
 
@@ -129,7 +129,7 @@ The second command needs `ffmpeg` on PATH. It creates a looping GIF from the cap
 ## Remaining limits
 
 - Scanned PDFs need OCR before import; the desktop wrapper does not add OCR.
-- `traqu-pdf-helper` still bundles Python `pdfplumber`/`pypdfium2` for layout-aware PDF extraction.
+- `traqo-pdf-helper` still bundles Python `pdfplumber`/`pypdfium2` for layout-aware PDF extraction.
 - `scripts/traqo_mcp.py` remains Python and declares `mcp>=1.20,<2` (run via `uv run scripts/traqo_mcp.py`).
 - This version does not include an automatic updater, cloud sync, or encrypted storage.
 - Installers are unsigned until signing credentials are configured.

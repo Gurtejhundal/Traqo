@@ -85,9 +85,9 @@ jobs:
           "$TRAQO_BACKEND_PYTHON" rust/tests/diff_server.py
           "$TRAQO_BACKEND_PYTHON" rust/tests/diff_mcp.py --rust-only
           if [ "$RUNNER_OS" = "Windows" ]; then
-            PDF_HELPER="$PWD/dist/backend/traqu-pdf-helper/traqu-pdf-helper.exe"
+            PDF_HELPER="$PWD/dist/backend/traqo-pdf-helper/traqo-pdf-helper.exe"
           else
-            PDF_HELPER="$PWD/dist/backend/traqu-pdf-helper/traqu-pdf-helper"
+            PDF_HELPER="$PWD/dist/backend/traqo-pdf-helper/traqo-pdf-helper"
           fi
           "$TRAQO_BACKEND_PYTHON" -c "import json, os, subprocess, sys; p=subprocess.run([sys.argv[1]], input=b'%PDF-1.4\n%%EOF\n', stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30); print('pdf-helper:', p.returncode, p.stdout.decode('utf-8','replace'), p.stderr.decode('utf-8','replace')); d=json.loads(p.stdout.decode('utf-8')); assert p.returncode==0 and d.get('status')!=500, d" "$PDF_HELPER"
       - name: Desktop end-to-end test (Linux)

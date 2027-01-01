@@ -1,5 +1,5 @@
 import TaskGrip from '../components/TaskGrip'
-import { schedule, localDay } from '../utils/schedule'
+import { schedule, localDay, weekGroups } from '../utils/schedule'
 import { DateContents, CarryCard, DayPreview } from '../components/DateContents'
 import { useCallback, useDeferredValue, useMemo, useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
@@ -1278,8 +1278,8 @@ export default function RoadmapView() {
                                             <span>{root.groups.length} {root.groups.length === 1 ? 'section' : 'sections'}</span>
                                         </div>
                                     )}
-                                    <div className="section-grid">
-                                        {root.groups.map(([group, matchingTasks]) => {
+                                    {(() => {
+                                        const renderCard = ([group, matchingTasks]) => {
                                             const meta = groupMeta[group] || { timeframe: group, roadmap: '' }
                                             const allGroupTasks = groupedTasks[group] || []
                                             const doneCount = allGroupTasks.filter((task) => task.is_done).length
@@ -1288,6 +1288,7 @@ export default function RoadmapView() {
                                                 : 0
                                             const nextTask = allGroupTasks.find((task) => !task.is_done)
                                             const sectionNumber = (groupIndexByName.get(group) ?? 0) + 1
+                                            const isToday = plan && allGroupTasks[0]?.scheduled_date === today
 
                                             return (
                                                 <button type="button" className="section-overview-card" key={group} onClick={() => goToGroup(group)}>
@@ -1295,7 +1296,7 @@ export default function RoadmapView() {
                                                         <span>{String(sectionNumber).padStart(2, '0')}</span>
                                                         <strong>{doneCount}/{allGroupTasks.length}</strong>
                                                     </span>
-                                                    <h4>{meta.timeframe}</h4>
+                                                    <h4>{meta.timeframe}{isToday && <small className="today-badge" style={{ marginLeft: 8 }}>Today</small>}</h4>
                                                     <span
                                                         className="section-card-progress"
                                                         role="progressbar"
@@ -1315,8 +1316,39 @@ export default function RoadmapView() {
                                                     <span className="section-card-open">Focus <ArrowRight size={14} /></span>
                                                 </button>
                                             )
-                                        })}
-                                    </div>
+                                        }
+                                        if (!plan) return <div className="section-grid">{root.groups.map(renderCard)}</div>
+                                        const weeks = weekGroups(root.groups.map(([group, matchingTasks]) => ({
+                                            group,
+                                            title: (groupMeta[group] || { timeframe: group }).timeframe,
+                                            date: (groupedTasks[group] || [])[0]?.scheduled_date || '',
+                                            tasks: groupedTasks[group] || [],
+                                            matchingTasks,
+                                        })))
+                                        if (!weeks.some((w) => w.title)) return <div className="section-grid">{root.groups.map(renderCard)}</div>
+                                        return (
+                                            <div className="section-grid">
+                                                {weeks.map((week) => {
+                                                    if (!week.title) return week.days.map((d) => renderCard([d.group, d.matchingTasks]))
+                                                    const hasToday = week.days.some((d) => d.date === today)
+                                                    const weekPct = week.taskCount ? Math.round((week.doneCount / week.taskCount) * 100) : 0
+                                                    return (
+                                                        <details key={`${deferredSearchTerm}:${week.key}`} className={`week-overview-group ${hasToday ? 'is-current-week' : ''}`}
+                                                            open={!!deferredSearchTerm.trim() || hasToday}>
+                                                            <summary>
+                                                                <span>{week.title}</span>
+                                                                <span className="section-card-progress"><span style={{ width: `${weekPct}%` }} /></span>
+                                                                <small className={hasToday ? 'today-badge' : ''}>{hasToday ? 'Current' : `${week.doneCount}/${week.taskCount}`}</small>
+                                                            </summary>
+                                                            <div className="section-grid">
+                                                                {week.days.map((d) => renderCard([d.group, d.matchingTasks]))}
+                                                            </div>
+                                                        </details>
+                                                    )
+                                                })}
+                                            </div>
+                                        )
+                                    })()}
                                 </section>
                             ))}
                         </div>

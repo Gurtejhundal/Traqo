@@ -15,7 +15,13 @@
     --danger-surface: #fff4f2;
     --success: #287a49;
     --wine: #500b1b;
-    --menu-shadow: 0 8px 24px rgba(15, 15, 15, 0.12);
+    --wine-soft: rgba(80, 11, 27, 0.08);
+    --wine-ring: rgba(80, 11, 27, 0.2);
+    --glass-bg: rgba(255, 255, 255, 0.78);
+    --glass-border: rgba(80, 11, 27, 0.1);
+    --spring: cubic-bezier(0.22, 1.4, 0.36, 1);
+    --spring-soft: cubic-bezier(0.18, 1.18, 0.32, 1);
+    --menu-shadow: 0 12px 32px rgba(15, 15, 15, 0.12), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
     --nav-height: 58px;
 }
 
@@ -232,7 +238,13 @@ textarea {
     font-weight: 600;
     line-height: 1;
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 300ms var(--spring), box-shadow 220ms ease;
+}
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-quiet:active:not(:disabled),
+.icon-btn:active:not(:disabled) {
+    transform: scale(1.03, 0.93);
 }
 
 .btn-primary,
@@ -605,6 +617,11 @@ textarea {
     background: transparent;
     font-size: 12px;
     font-weight: 600;
+    transition: background-color 180ms ease, color 180ms ease, box-shadow 220ms ease, transform 300ms var(--spring);
+}
+.source-tab:active,
+.segmented-control button:active:not(:disabled) {
+    transform: scale(1.04, 0.92);
 }
 
 .source-tab:hover,
@@ -825,7 +842,7 @@ textarea {
 .toc-current > span,
 .toc-current small,
 .toc-current em {
-    color: var(--text-muted);
+    color: var(--wine);
     font-size: 10px;
     font-style: normal;
 }
@@ -915,6 +932,12 @@ textarea {
     color: var(--text);
     background: var(--hover);
 }
+.toc-section-button.active,
+.toc-item.active {
+    color: var(--wine);
+    background: var(--wine-soft);
+    font-weight: 600;
+}
 
 .toc-item {
     display: grid;
@@ -964,10 +987,20 @@ textarea {
     display: grid;
     min-width: 170px;
     padding: 5px;
-    border: 1px solid var(--border-strong);
-    border-radius: 6px;
-    background: var(--canvas);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    backdrop-filter: blur(20px) saturate(165%);
     box-shadow: var(--menu-shadow);
+    transform-origin: top right;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .dropdown-menu { animation: glass-pop 280ms var(--spring); }
+}
+@keyframes glass-pop {
+    from { opacity: 0; transform: translateY(-6px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .dropdown-item {
@@ -1077,7 +1110,7 @@ textarea {
 .progress-fill {
     height: 100%;
     background: var(--wine);
-    transition: width 160ms ease;
+    transition: width 380ms var(--spring-soft);
 }
 
 .roadmap-tools {
@@ -1525,7 +1558,8 @@ textarea {
 .section-card-progress > span {
     display: block;
     height: 100%;
-    background: var(--text);
+    background: var(--wine);
+    transition: width 380ms var(--spring-soft);
 }
 
 .section-card-next,
@@ -1608,7 +1642,10 @@ textarea {
 }
 
 .status-current {
-    color: var(--text);
+    padding: 1px 7px;
+    border-radius: 999px;
+    color: var(--wine);
+    background: var(--wine-soft);
 }
 
 .date-inputs {
@@ -1684,7 +1721,20 @@ textarea {
 .task-grip:hover, .task-grip:focus-visible { color: var(--text); background: var(--hover); }
 .task-grip:disabled { opacity: .3; cursor: default; }
 .task-grip:active { cursor: grabbing; }
-.task-item.drag-source { opacity: .55; }
+.task-item.drag-source {
+    position: relative;
+    border-radius: 10px;
+    border-bottom-color: transparent;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    box-shadow: 0 14px 30px rgba(80, 11, 27, 0.14), 0 0 0 1px var(--wine-ring);
+    will-change: transform;
+}
+.task-item.drag-sibling {
+    transition: transform 280ms var(--spring), background-color 140ms ease;
+    will-change: transform;
+}
 .task-item.drop-before { box-shadow: inset 0 2px var(--wine); }
 .task-item.drop-after { box-shadow: inset 0 -2px var(--wine); }
 
@@ -1700,17 +1750,22 @@ textarea {
     margin: 3px 0 0 1px;
     padding: 0;
     border: 1.5px solid var(--border-strong);
-    border-radius: 3px;
+    border-radius: 4px;
     background: var(--canvas);
+    transition: background-color 180ms ease, border-color 180ms ease, transform 300ms var(--spring);
 }
-
-.custom-checkbox:hover {
-    border-color: var(--text);
+.custom-checkbox:active:not(:disabled) {
+    transform: scale(1.12, 0.84);
 }
-
 .custom-checkbox.checked {
     border-color: var(--wine);
     background: var(--wine);
+    animation: check-spring 340ms var(--spring);
+}
+@keyframes check-spring {
+    0% { transform: scale(0.84); }
+    55% { transform: scale(1.14, 0.92); }
+    100% { transform: scale(1); }
 }
 
 .custom-checkbox.checked::after {

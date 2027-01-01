@@ -1,6 +1,6 @@
 {
   "name": "traqo-desktop",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "A quiet, local-first roadmap workspace for Linux, Windows, and macOS.",
   "homepage": "https://github.com/Gurtejhundal/Traqu",
   "repository": { "type": "git", "url": "https://github.com/Gurtejhundal/Traqu.git" },
