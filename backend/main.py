@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import date
+from pydantic import BaseModel
 from io import BytesIO
 import os
 from pathlib import Path
@@ -835,6 +836,26 @@ def create_task(task: TaskCreate, user_id: str = Depends(get_current_user)):
     if not created:
         raise HTTPException(status_code=404, detail="Roadmap not found")
     return created
+
+
+class CarryReview(BaseModel):
+    today: date
+    destination: date
+    reviewed: List[int]
+    selected: List[int]
+
+
+@app.post("/roadmaps/{roadmap_id}/carry-review")
+def review_tasks(roadmap_id: int, review: CarryReview, user_id: str = Depends(get_current_user)):
+    if review.selected and review.destination < review.today:
+        raise HTTPException(400, "Choose today or a future date")
+    result = db.review_tasks(roadmap_id, user_id, review.today, review.reviewed,
+                             review.selected, review.destination)
+    if result is None:
+        raise HTTPException(404, "Roadmap not found")
+    if not result:
+        raise HTTPException(409, "Tasks changed. Refresh before reviewing.")
+    return {"message": "Review saved"}
 
 
 @app.put("/timeframes/{timeframe_id}/tasks/order")

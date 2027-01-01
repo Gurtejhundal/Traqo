@@ -44,6 +44,8 @@ class Task(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     timeframe_id = Column(Integer, ForeignKey("timeframes.id", ondelete="CASCADE"), nullable=False)
+    carry_reviewed = Column(Boolean, nullable=True)
+    carried_from = Column(String, nullable=True)
     position = Column(Integer, nullable=True)
     title = Column(Text, nullable=False)
     details = Column(String, nullable=True)

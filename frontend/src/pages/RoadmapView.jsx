@@ -1,3 +1,5 @@
+import { schedule, localDay } from '../utils/schedule'
+import { DateContents, CarryCard, DayPreview } from '../components/DateContents'
 import { useCallback, useDeferredValue, useMemo, useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import Rulebook from '../components/Rulebook'
@@ -218,7 +220,17 @@ export default function RoadmapView() {
     const [editingTaskId, setEditingTaskId] = useState(null)
     const [editingTaskTitle, setEditingTaskTitle] = useState('')
     const [newTaskTitles, setNewTaskTitles] = useState({})
-    const [activeGroup, setActiveGroup] = useState('')
+    const [selection, select] = useState(null)
+    const [today, setToday] = useState(localDay)
+    useEffect(() => {
+        const refresh = () => setToday(localDay())
+        const timer = setInterval(refresh, 30000)
+        window.addEventListener('focus', refresh)
+        return () => {
+            clearInterval(timer)
+            window.removeEventListener('focus', refresh)
+        }
+    }, [])
     const [isTocOpen, setIsTocOpen] = useState(false)
     const [isExportMenuOpen, setIsExportMenuOpen] = useState(false)
     const [isExporting, setIsExporting] = useState(false)
@@ -264,7 +276,7 @@ export default function RoadmapView() {
             setDocumentElements(normalizeDocumentElements(dRes.data?.elements))
             if (!hasInitializedView.current) {
                 const groupCount = Object.keys(groupRoadmapTasks(tRes.data).tasks).length
-                if (tRes.data.length >= 100 || groupCount >= 15) {
+                if (!tRes.data.some(t => t.scheduled_date) && (tRes.data.length >= 100 || groupCount >= 15)) {
                     setViewMode('overview')
                 }
                 hasInitializedView.current = true
@@ -353,7 +365,21 @@ export default function RoadmapView() {
     const groupMeta = groupedData.meta
 
     const groupEntries = useMemo(() => Object.entries(groupedTasks), [groupedTasks])
-    const groupNames = useMemo(() => Object.keys(groupedTasks), [groupedTasks])
+    const plan = useMemo(() => schedule(groupEntries, today), [groupEntries, today])
+    const groupNames = useMemo(() => plan ? plan.days.map(day => day.group) : Object.keys(groupedTasks), [groupedTasks, plan])
+    const defaultGroup = plan ? plan.current?.group || '' : groupNames[0] || ''
+    const activeGroup = selection?.id === id && (!plan || selection.today === today) && groupedTasks[selection.group]
+        ? selection.group : defaultGroup
+    const showingToday = plan && (!activeGroup || groupedTasks[activeGroup][0].scheduled_date === today)
+    const review = async payload => {
+        setActionError('')
+        try {
+            await axios.post(`${API_URL}/roadmaps/${id}/carry-review`, payload, { headers: authHeaders })
+            await Promise.all([fetchData(), fetchTimeframes()])
+        } catch {
+            setActionError('Could not save your choices. Refresh and try again.')
+        }
+    }
     const isLargeRoadmap = tasks.length >= 100 || groupNames.length >= 15
 
     const visibleGroupedTasks = useMemo(() => {
@@ -438,31 +464,16 @@ export default function RoadmapView() {
     )
     const activeGroupIndex = groupIndexByName.get(activeGroup) ?? -1
     const activeGroupMeta = groupMeta[activeGroup] || { timeframe: activeGroup, roadmap: '' }
-    const resumeEntry = groupEntries.find(([, groupTasks]) => groupTasks.some((task) => !task.is_done)) || groupEntries[0]
+    const resumeEntry = plan ? groupEntries.find(([key]) => key === defaultGroup) : groupEntries.find(([, groupTasks]) => groupTasks.some((task) => !task.is_done)) || groupEntries[0]
     const resumeTask = resumeEntry?.[1].find((task) => !task.is_done) || resumeEntry?.[1][0]
     const resumeMeta = resumeEntry ? (groupMeta[resumeEntry[0]] || { timeframe: resumeEntry[0], roadmap: '' }) : null
-    const focusTask = groupedTasks[activeGroup]?.find(task => !task.is_done) || resumeTask
+    const focusTask = groupedTasks[activeGroup]?.find(task => !task.is_done) || (plan ? null : resumeTask)
     useEffect(() => {
         const suggest = event => { event.detail.topic = focusTask?.is_done ? '' : focusTask?.title || '' }
         window.addEventListener('traqo:topic', suggest)
         return () => window.removeEventListener('traqo:topic', suggest)
     }, [focusTask])
-    const activeEntry =
-        outline.byGroup[activeGroup] ||
-        (visibleOutlineSections[0]?.entry || visibleOutlineSections[0]?.children[0]) ||
-        null
-
-    useEffect(() => {
-        if (!groupNames.length) {
-            setActiveGroup('')
-            return undefined
-        }
-
-        if (!activeGroup || !groupedTasks[activeGroup]) {
-            setActiveGroup(groupNames[0])
-        }
-        return undefined
-    }, [activeGroup, groupedTasks, groupNames])
+    const activeEntry = activeGroup ? outline.byGroup[activeGroup] : null
 
     const [savingOrder, setSavingOrder] = useState(false)
     const moveTask = async (task, neighbor) => {
@@ -683,7 +694,7 @@ export default function RoadmapView() {
     }
 
     const goToGroup = (group) => {
-        setActiveGroup(group)
+        select({ id, today, group })
         setViewMode('focus')
         setSearchTerm('')
         setIsTocOpen(false)
@@ -959,7 +970,7 @@ export default function RoadmapView() {
 
                 <div className="toc-current">
                     <span>Current</span>
-                    <strong>{viewMode === 'overview' ? 'Roadmap overview' : (activeEntry?.sectionTitle || 'No section selected')}</strong>
+                    <strong>{viewMode === 'overview' ? 'Roadmap overview' : (activeEntry?.sectionTitle || (plan ? 'Today' : 'No section selected'))}</strong>
                     {viewMode === 'overview' ? (
                         <small>{groupNames.length} sections · {totalTasks} tasks</small>
                     ) : (
@@ -982,7 +993,7 @@ export default function RoadmapView() {
                 </label>
 
                 <div className="toc-list">
-                    {visibleOutlineSections.map((section) => (
+                    {plan ? <DateContents plan={plan} today={today} active={activeGroup} open={goToGroup} search={sectionSearch} /> : visibleOutlineSections.map((section) => (
                         <div className="toc-section" key={section.id}>
                             {section.entry ? (
                                 <button
@@ -1170,7 +1181,7 @@ export default function RoadmapView() {
                                 type="button"
                                 className={viewMode === 'focus' ? 'active' : ''}
                                 onClick={() => setViewMode('focus')}
-                                disabled={!activeGroup}
+                                disabled={!activeGroup && !plan}
                                 aria-pressed={viewMode === 'focus'}
                             >
                                 <ListTree size={15} /> Focus
@@ -1308,7 +1319,8 @@ export default function RoadmapView() {
                 </section>
             ) : (
                 <div className="timeline">
-                    <nav className="focus-navigation" aria-label="Section navigation" data-html2canvas-ignore>
+                    {showingToday && plan.pending.length > 0 && <CarryCard key={today + id} tasks={plan.pending} today={today} save={review} />}
+                    {activeGroup && <nav className="focus-navigation" aria-label="Section navigation" data-html2canvas-ignore>
                         <button
                             type="button"
                             className="btn-secondary btn-small"
@@ -1326,9 +1338,12 @@ export default function RoadmapView() {
                         >
                             Next <ChevronRight size={16} />
                         </button>
-                    </nav>
+                    </nav>}
 
-                    {!activeGroup ? (
+                    {!activeGroup && plan ? <>
+                        <div className="empty-state glass-panel">Nothing planned for today · {today}</div>
+                        {plan.next && <DayPreview day={plan.next} label="Next planned day" open={goToGroup} />}
+                    </> : !activeGroup ? (
                         <div className="empty-state glass-panel">This roadmap has no sections yet.</div>
                     ) : (
                         [[activeGroup, activeGroupTasks]].map(([group, groupTasks], groupIndex) => {
@@ -1357,7 +1372,7 @@ export default function RoadmapView() {
                                 )}
 
                                 {timeframeData ? (
-                                    <TimeframeHeader timeframe={timeframeData} onUpdate={fetchTimeframes} />
+                                    <TimeframeHeader timeframe={timeframeData} onUpdate={() => Promise.all([fetchTimeframes(), fetchData()])} />
                                 ) : (
                                     <h3 className="timeframe-label">{meta.timeframe}</h3>
                                 )}
@@ -1434,7 +1449,7 @@ export default function RoadmapView() {
                                                         ) : (
                                                             <>
                                                                 <div className="task-content">
-                                                                    <span className="task-title">{task.title}</span>
+                                                                    <span className="task-title">{task.title}{task.carried_from && <small className="carry-source">from {task.carried_from}</small>}</span>
                                                                     <TaskBlocks
                                                                         task={task}
                                                                         sectionTasks={allGroupTasks}
@@ -1506,6 +1521,7 @@ export default function RoadmapView() {
                         )
                     })
                 )}
+                {showingToday && activeGroup && plan.tomorrow && <DayPreview day={plan.tomorrow} label="Tomorrow" open={goToGroup} />}
             </div>
             )}
 

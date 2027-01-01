@@ -1224,3 +1224,26 @@ def test_layout_aware_import_of_10_structure_pdf_suite():
     assert "KPIs / proof" in outline_text
     assert "Cadence" in outline_text
     assert "Roadmap Extraction Test Suite Page" not in outline_text
+
+def test_dated_carry_review():
+    plan = client.post("/roadmaps", headers=headers, json={
+        "name": f"Dates {time.time()}",
+        "text": "Day 1 2026-12-26\n- Read notes\n- Skip this\nDay 3 2026-12-28\n- Next lesson",
+    }).json()
+    url = f"/roadmaps/{plan['id']}"
+    def tasks():
+        return client.get(url + "/tasks", headers=headers).json()
+    first, second, future = tasks()
+    assert first["scheduled_date"] == "2026-12-26"
+    data = dict(today="2026-12-27", destination="2026-12-27",
+                reviewed=[first["id"], second["id"]], selected=[first["id"]])
+    endpoint = url + "/carry-review"
+    assert client.post(endpoint, headers={"X-Local-User-Id": "other"}, json=data).status_code == 404
+    assert client.post(endpoint, headers=headers, json=data).status_code == 200
+    rows = {t["id"]: t for t in tasks()}
+    moved = rows[first["id"]]
+    assert moved["carried_from"] == first["scheduled_date"]
+    assert moved["scheduled_date"] == data["today"]
+    assert rows[second["id"]] == {**second, "carry_reviewed": True}
+    assert rows[future["id"]] == future
+    assert client.post(endpoint, headers=headers, json=data).status_code == 409

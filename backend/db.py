@@ -1,6 +1,6 @@
 import json
 from collections import defaultdict, deque
-from datetime import datetime
+from datetime import date, datetime
 import re
 from typing import Any, Dict, List, Optional
 
@@ -31,6 +31,8 @@ def _run_lightweight_migrations():
             "end_date": "end_date VARCHAR",
         },
         "tasks": {
+            "carry_reviewed": "carry_reviewed BOOLEAN",
+            "carried_from": "carried_from VARCHAR",
             "position": "position INTEGER",
             "properties_json": "properties_json TEXT DEFAULT '{}'",
         },
@@ -717,6 +719,58 @@ def _task_blocks(task: models.Task) -> List[Dict[str, Any]]:
     return [_block_to_dict(block) for block in sorted(task.blocks, key=lambda item: (item.position, item.id))]
 
 
+def section_date(frame):
+    # A date manually assigned in Traqo takes precedence over the heading.
+    if frame.start_date:
+        return frame.start_date
+    matches = re.findall(r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)", frame.label)
+    if len(matches) == 1:
+        try:
+            return date.fromisoformat(matches[0]).isoformat()
+        except ValueError:
+            pass
+    return None
+
+
+def review_tasks(roadmap_id, user_id, today, reviewed, selected, destination):
+    with SessionLocal.begin() as db:
+        plan = db.query(models.Roadmap).filter_by(id=roadmap_id, user_id=user_id).with_for_update().first()
+        if not plan:
+            return None
+        rows = (db.query(models.Task).join(models.Timeframe)
+                .filter(models.Timeframe.roadmap_id == roadmap_id, models.Task.id.in_(reviewed))
+                .with_for_update().all())
+        moving = set(selected)
+        if not reviewed or len(rows) != len(reviewed) or not moving.issubset(reviewed):
+            return False
+        origins = {}
+        for task in rows:
+            source = section_date(task.timeframe)
+            if (task.is_done or task.carry_reviewed or not source
+                    or not 1 <= (today - date.fromisoformat(source)).days <= 3):
+                return False
+            origins[task.id] = source
+        if moving:
+            target = destination.isoformat()
+            frame = next((f for f in plan.timeframes if section_date(f) == target), None)
+            if not frame:
+                frame = models.Timeframe(roadmap_id=plan.id, label=target, granularity="day", start_date=target)
+                db.add(frame)
+                db.flush()
+            # Normalize legacy null positions before appending.
+            for index, existing in enumerate(frame.tasks):
+                existing.position = index
+            position = len(frame.tasks)
+        for task in sorted(rows, key=lambda row: (origins[row.id], row.position is None, row.position or 0, row.id)):
+            task.carry_reviewed = True
+            if task.id in moving:
+                task.carried_from = origins[task.id]
+                task.timeframe_id = frame.id
+                task.position = position
+                position += 1
+        return True
+
+
 def get_tasks(roadmap_id: int, user_id: str, timeframe_id: Optional[int] = None) -> List[Dict[str, Any]]:
     db = SessionLocal()
     try:
@@ -732,19 +786,7 @@ def get_tasks(roadmap_id: int, user_id: str, timeframe_id: Optional[int] = None)
             query = query.filter(models.Task.timeframe_id == timeframe_id)
 
         tasks = query.order_by(models.Timeframe.id, models.Task.position.asc().nulls_last(), models.Task.id).all()
-        return [
-            {
-                "id": task.id,
-                "title": task.title,
-                "is_done": task.is_done,
-                "timeframe_id": task.timeframe_id,
-                "timeframe_label": task.timeframe.label,
-                "created_at": task.created_at,
-                "properties": _decode_properties(task.properties_json),
-                "blocks": _task_blocks(task),
-            }
-            for task in tasks
-        ]
+        return [_task_to_dict(task) for task in tasks]
     finally:
         db.close()
 
@@ -756,6 +798,9 @@ def _task_to_dict(task: models.Task) -> Dict[str, Any]:
         "is_done": task.is_done,
         "timeframe_id": task.timeframe_id,
         "timeframe_label": task.timeframe.label,
+        "scheduled_date": section_date(task.timeframe),
+        "carry_reviewed": bool(task.carry_reviewed),
+        "carried_from": task.carried_from,
         "created_at": task.created_at,
         "properties": _decode_properties(task.properties_json),
         "blocks": _task_blocks(task),
