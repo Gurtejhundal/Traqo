@@ -1,126 +1,194 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Traqo README artwork source</title>
+<title>Traqo v3.0 README artwork source</title>
 <style>html,body{margin:0;background:#fff}canvas{display:block}</style>
 <canvas id="art"></canvas>
 <script>
-// Deterministic vector illustrations. App screenshots live in ../screenshots/.
+// Deterministic vector illustrations matching Traqo v3.0 solid white-and-ink + wine (#500b1b) design language.
+// Real Electron app captures live in ../screenshots/.
 const canvas = document.querySelector('canvas');
 const c = canvas.getContext('2d');
-const ink = '#191919', wine = '#500b1b', muted = '#787774', border = '#e9e9e7', paper = '#f7f7f5', green = '#287a49';
+const ink = '#191919', wine = '#500b1b', wineSoft = '#f6ecee', muted = '#6e6d6a', border = '#e5e5e2', paper = '#f7f7f5', green = '#287a49', red = '#c23247';
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); };
-function box(x,y,w,h,r=8,fill='#fff',stroke=border) {
+function box(x,y,w,h,r=10,fill='#fff',stroke=border,lw=1) {
   c.beginPath(); c.roundRect(x,y,w,h,r);
   if(fill){ c.fillStyle=fill; c.fill(); }
-  if(stroke){ c.strokeStyle=stroke; c.lineWidth=1; c.stroke(); }
+  if(stroke){ c.strokeStyle=stroke; c.lineWidth=lw; c.stroke(); }
 }
 function line(x1,y1,x2,y2,color=border,width=1) {
   c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.strokeStyle=color; c.lineWidth=width; c.lineCap='round'; c.stroke();
 }
-function text(value,x,y,size=16,weight=400,color=ink,align='left',font='Arial') {
+function text(value,x,y,size=16,weight=400,color=ink,align='left',font='Segoe UI, Arial') {
   c.font=`${weight} ${size}px ${font}, sans-serif`; c.fillStyle=color; c.textAlign=align; c.fillText(value,x,y);
 }
 function dot(x,y,r,color=green) { c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fillStyle=color; c.fill(); }
 function logo(x,y,size) {
   c.save(); c.translate(x,y); c.scale(size/64,size/64);
-  box(4,4,56,56,12,'#fff',null); c.strokeStyle=ink; c.lineWidth=4; c.stroke();
-  line(17,20,47,20,ink,5); line(32,20,32,44,ink,5); dot(46,45,4,wine); c.restore();
+  box(4,4,56,56,14,'#fff',ink,4);
+  line(17,20,47,20,ink,5); line(32,20,32,44,ink,5); dot(46,45,4.2,wine); c.restore();
 }
-function checkbox(x,y,amount,size=18) {
-  box(x,y,size,size,3,amount > 0 ? wine : '#fff',amount > 0 ? wine : '#d3d3d1');
+function checkbox(x,y,amount,size=19) {
+  box(x,y,size,size,5,amount > 0 ? wine : '#fff',amount > 0 ? wine : '#cfcfcc');
   if(amount > 0){
     c.save(); c.beginPath(); c.rect(x,y,size*clamp(amount),size); c.clip();
-    line(x+4,y+9,x+7,y+12,'#fff',1.6); line(x+7,y+12,x+14,y+5,'#fff',1.6); c.restore();
+    line(x+4.5,y+9.5,x+8,y+13,'#fff',1.8); line(x+8,y+13,x+14.5,y+5.5,'#fff',1.8); c.restore();
   }
 }
-function tag(value,x,y,w) { box(x,y,w,30,5,paper,null); text(value,x+w/2,y+20,11,600,'#5f5e5b','center'); }
+function pip(x,y,scale,happy=0,t=0) {
+  c.save(); c.translate(x,y); c.scale(scale,scale);
+  // Tail
+  const wag = Math.sin(t*Math.PI*2/3.5)*5;
+  c.strokeStyle='#350611'; c.lineWidth=11; c.lineCap='round';
+  c.beginPath(); c.moveTo(89,102); c.quadraticCurveTo(120,104+wag,114,78+wag*0.5); c.stroke();
+  // Body & bib
+  c.fillStyle='#430918'; c.beginPath(); c.moveTo(38,66); c.quadraticCurveTo(17,111,39,114); c.lineTo(90,114); c.quadraticCurveTo(107,109,89,66); c.closePath(); c.fill();
+  c.fillStyle='#ffdfc4'; c.beginPath(); c.ellipse(64,94,20,18,0,0,Math.PI*2); c.fill();
+  // Head bob
+  c.save(); c.translate(0, Math.sin(t*Math.PI*2/3.5)*1.5);
+  // Sprout leaf
+  c.fillStyle='#bc8756'; c.beginPath(); c.moveTo(62,34); c.quadraticCurveTo(59,15,46,14); c.quadraticCurveTo(55,3,63,20); c.quadraticCurveTo(68,3,83,10); c.quadraticCurveTo(81,24,66,24); c.lineTo(66,34); c.fill();
+  // Head silhouette
+  c.fillStyle='#590e20'; c.beginPath(); c.moveTo(21,50); c.quadraticCurveTo(13,8,27,16); c.lineTo(46,29); c.quadraticCurveTo(63,23,82,29); c.lineTo(101,16); c.quadraticCurveTo(114,9,107,51); c.quadraticCurveTo(120,88,64,89); c.quadraticCurveTo(9,88,21,50); c.fill();
+  // Inner ears
+  c.fillStyle='#c17666'; c.beginPath(); c.moveTo(27,38); c.lineTo(25,24); c.lineTo(39,34); c.fill();
+  c.beginPath(); c.moveTo(90,34); c.lineTo(103,24); c.lineTo(101,38); c.fill();
+  // Face cream
+  c.fillStyle='#fff0dd'; c.beginPath(); c.moveTo(29,64); c.bezierCurveTo(29,43,47,36,64,48); c.bezierCurveTo(81,36,99,43,99,64); c.bezierCurveTo(99,90,29,90,29,64); c.fill();
+  // Blush
+  c.fillStyle='#e59290'; c.beginPath(); c.ellipse(39,69,6,3,0,0,Math.PI*2); c.fill();
+  c.beginPath(); c.ellipse(89,69,6,3,0,0,Math.PI*2); c.fill();
+  // Eyes & smile
+  c.strokeStyle='#320810'; c.fillStyle='#320810'; c.lineWidth=3.4; c.lineCap='round';
+  if(happy > 0.5) {
+    c.beginPath(); c.moveTo(40,61); c.quadraticCurveTo(46,51,52,61); c.stroke();
+    c.beginPath(); c.moveTo(76,61); c.quadraticCurveTo(82,51,88,61); c.stroke();
+  } else {
+    c.beginPath(); c.ellipse(47,60,2.2,4.2,0,0,Math.PI*2); c.fill();
+    c.beginPath(); c.ellipse(81,60,2.2,4.2,0,0,Math.PI*2); c.fill();
+  }
+  c.beginPath(); c.moveTo(56,68); c.quadraticCurveTo(60,75,64,68); c.quadraticCurveTo(68,75,72,68); c.stroke();
+  c.restore();
+  // Paws
+  c.fillStyle='#741d2e'; c.beginPath(); c.ellipse(42,109,14,7,0,0,Math.PI*2); c.fill();
+  c.beginPath(); c.ellipse(86,109,14,7,0,0,Math.PI*2); c.fill();
+  if(happy > 0.65) {
+    c.save(); c.globalAlpha = clamp((happy-0.65)/0.35);
+    c.fillStyle='#c28b51'; c.beginPath(); c.moveTo(104,31); c.lineTo(94,20); c.bezierCurveTo(88,11,100,5,104,13); c.bezierCurveTo(109,5,120,11,114,20); c.closePath(); c.fill();
+    c.restore();
+  }
+  c.restore();
+}
+function tag(value,x,y,w,accent=false) {
+  box(x,y,w,30,8,accent?wineSoft:'#ffffff',accent?'#e2c6cc':border);
+  text(value,x+w/2,y+19.5,10.5,700,accent?wine:'#565552','center');
+}
 function setup(w,h) { canvas.width=w; canvas.height=h; c.fillStyle='#fff'; c.fillRect(0,0,w,h); }
 
 function hero(t) {
-  setup(1200,580);
-  box(1,1,1198,578,18,paper,border);
-  logo(48,40,40); text('Traqo',100,69,27,700);
-  text('A QUIET PLACE FOR BIG PLANS · MEET PIP',50,135,11,600,muted);
-  dot(1019,58,3); text('RUST ENGINE · LOCAL',1031,62,10,600,muted);
-  text('Big plans.',48,223,78,700);
-  text('Small, steady wins.',48,291,53,700);
-  text('Turn the roadmap you saved into',50,344,20,400,'#5f5e5b');
-  text('the work you actually finish.',50,373,20,400,'#5f5e5b');
-  tag('OFFLINE READY',50,419,110); tag('NO ACCOUNT',169,419,106); tag('PIP FOCUS',284,419,102); tag('RUST ENGINE',395,419,114);
-  line(50,506,540,506,border);
+  setup(1200,590);
+  box(1,1,1198,588,24,paper,border);
+  logo(48,40,42); text('Traqo',102,69,28,700);
+  box(188,48,54,24,999,wineSoft,'#e2c6cc'); text('v3.0',215,64,11,700,wine,'center');
+  text('WEEK TREE · ROLLING PROGRESS · PIP LEAP GUARD',50,132,11,600,muted);
+  dot(1002,60,3.5); text('LOCAL RUST ENGINE · NO GLASS',1014,64,10,600,muted);
+  text('Big plans.',48,220,76,700);
+  text('Small, steady wins.',48,286,51,700);
+  text('Turn every PDF, Word doc, or pasted sprint into a',50,338,19,400,'#565552');
+  text('calm roadmap — with Pip guarding your focus.',50,366,19,400,'#565552');
+  tag('OFFLINE READY',50,414,112);
+  tag('NO ACCOUNT',171,414,104);
+  tag('PIP LEAP',284,414,88,true);
+  tag('RUST ENGINE',381,414,112);
+  line(50,504,545,504,border);
   text('PLAN. FOCUS. FOLLOW THROUGH.',50,535,11,600,muted);
 
   const phase = t % 7;
-  const completions=[ease((phase-0.6)/0.6),ease((phase-2.1)/0.6),ease((phase-3.7)/0.6),0];
-  // A quiet return to the initial state keeps the loop gradual.
-  const fade = 1-ease((phase-6.0)/0.9);
-  const amounts=completions.map(v=>v*fade);
-  const progress=amounts.reduce((a,b)=>a+b,0)/4;
-  const y=143+Math.sin(t*Math.PI*2/7)*3;
-  c.save(); c.shadowColor='rgba(25,25,25,.05)'; c.shadowBlur=28; c.shadowOffsetY=10;
-  box(638,y,510,342,10,'#fff',border); c.restore();
-  box(638,y,510,342,10,null,border);
-  line(638,y+43,1148,y+43,border);
-  logo(655,y+12,20); text('Document workspace · Traqo v2.0',686,y+28,12,600,'#5f5e5b');
-  dot(1119,y+23,3);
-  text('WEEK 01 / THE FOUNDATIONS',665,y+78,10,600,muted);
-  text('A little progress, every day.',665,y+112,23,700);
-  const rows=['Read the first chapter','Practice the tricky parts','Build something small','Review what clicked'];
-  rows.forEach((label,i)=>{
-    const ry=y+141+i*37;
-    checkbox(666,ry,amounts[i]);
-    text(label,699,ry+14,14,400,amounts[i]>.9?muted:ink);
+  const completions = [ease((phase-0.5)/0.55), ease((phase-1.9)/0.55), ease((phase-3.3)/0.55), ease((phase-4.7)/0.55)];
+  const fade = 1 - ease((phase-6.1)/0.85);
+  const amounts = completions.map(v => v * fade);
+  const doneCount = Math.round(amounts.reduce((a,b) => a+b, 0));
+  const progress = amounts.reduce((a,b) => a+b, 0) / 4;
+
+  const y = 132 + Math.sin(t*Math.PI*2/7)*2.5;
+  c.save(); c.shadowColor='rgba(15,15,15,.07)'; c.shadowBlur=30; c.shadowOffsetY=14;
+  box(634,y,518,360,20,'#fff',border); c.restore();
+  box(634,y,518,360,20,'#fff',border);
+  line(634,y+46,1152,y+46,border);
+  logo(652,y+12,22); text('Document workspace · Traqo 3.0',684,y+28,12,600,'#565552');
+  // Segmented pill indicator
+  box(982,y+10,152,26,9,paper,border);
+  const pillX = 985 + ease((phase-1.0)/0.5)*73*(1-ease((phase-5.5)/0.6));
+  box(pillX,y+13,73,20,7,'#fff',border);
+  text('Overview',1021.5,y+27,10.5,600,pillX<1015?ink:muted,'center');
+  text('Focus',1094.5,y+27,10.5,600,pillX>=1015?wine:muted,'center');
+
+  // Week header + Today badge
+  text('WEEK 02 / TODAY',662,y+80,10,700,wine);
+  box(774,y+67,48,18,999,wine,null); text('Today',798,y+79.5,9.5,700,'#fff','center');
+  text('Ship a calmer daily rhythm.',662,y+114,22,700);
+  const rows = ['Review yesterday’s carry-over','Drag tasks into priority order','Check off today’s key win','Let Pip guard focus for 25 min'];
+  rows.forEach((label,i) => {
+    const ry = y + 144 + i*38;
+    checkbox(662,ry,amounts[i]);
+    text(label,696,ry+14,13.5,400,amounts[i]>.85?muted:ink);
     if(amounts[i]>0){
-      c.font='400 14px Arial'; const width=c.measureText(label).width;
-      line(699,ry+9,699+width*amounts[i],ry+9,'#b8b8b2');
+      c.font='400 13.5px Segoe UI, Arial'; const w=c.measureText(label).width;
+      line(696,ry+9,696+w*amounts[i],ry+9,'#bdbdb7',1.2);
     }
   });
-  text('ONE TASK CLOSER',666,y+314,9,600,muted);
-  text(`${Math.round(progress*100)}%`,1120,y+314,11,600,wine,'right');
-  box(802,y+305,258,3,1,paper,null);
-  if(progress>.001) box(802,y+305,258*progress,3,1,wine,null);
-  text('Your next chapter starts with one checkbox.',640,536,12,400,muted);
+  text(`${doneCount}/4 TASKS COMPLETED`,662,y+330,10,700,muted);
+  text(`${Math.round(progress*100)}%`,1124,y+330,12,700,wine,'right');
+  box(816,y+322,256,5,999,'#ecece9',null);
+  if(progress>.001) box(816,y+322,256*progress,5,999,wine,null);
+
+  // Pip perched happily on the bottom-right corner
+  pip(1062,y+268,0.68,doneCount>=3?1:0,t);
+  text('Solid crisp surfaces · continuous squircles · rolling counts.',636,535,12,400,muted);
 }
 
 function flow(t) {
   setup(1200,300);
-  const phase=t%7;
-  const first=ease((phase-1)/.8)*(1-ease((phase-6)/.8));
-  const second=ease((phase-3)/.8)*(1-ease((phase-6)/.8));
-  [40,428,816].forEach(x=>box(x,15,344,267,9,paper,null));
-  text('01 / BRING A PLAN',64,50,11,600,muted);
-  text('# Your next chapter',64,99,17,600);
-  text('— Learn the foundations',64,134,14,400,'#5f5e5b');
-  text('— Make something real',64,162,14,400,'#5f5e5b');
-  text('— Keep a little momentum',64,190,14,400,'#5f5e5b');
-  text('PDF · DOCX · pasted text · AI rulebook',64,249,12,400,muted);
-  const scan=60+((Math.sin(t*Math.PI*2/7)+1)/2)*146;
-  line(61,scan,363,scan,'#d3d3d1');
-  text('02 / STAY WITH PIP',452,50,11,600,muted);
-  box(452,76,296,37,5,'#fff',border);
-  text('Week 1 · Foundations',465,100,14,600);
-  checkbox(454,139,first); text('One clear next step',483,153,14);
-  checkbox(454,178,second); text('Keep the context',483,192,14);
-  text('Focus timer & gentle distraction nudges.',452,249,12,400,muted);
-  text('03 / KEEP THE PROGRESS',840,50,11,600,muted);
-  const progress=(first+second)/4;
-  text(`${Math.round(progress*100)}%`,840,143,62,700,wine);
-  text('a little further along.',840,177,15,400,'#5f5e5b');
-  box(840,204,296,4,2,'#e3e3df',null);
-  if(progress>.001)box(840,204,296*progress,4,2,wine,null);
-  dot(844,245,3); text('Saved in SQLite via Rust. All local.',855,249,11,400,muted);
-  [400,788].forEach(x=>{line(x-6,141,x+2,149,'#b7b7b0',1.5);line(x+2,149,x-6,157,'#b7b7b0',1.5);});
+  const phase = t % 7;
+  const first = ease((phase-0.9)/0.75)*(1-ease((phase-6)/0.8));
+  const second = ease((phase-2.7)/0.75)*(1-ease((phase-6)/0.8));
+  [36,426,816].forEach(x => box(x,16,348,266,18,paper,border));
+
+  text('01 / BRING A PLAN',60,52,10.5,700,muted);
+  text('# Dated 4-week sprint',60,100,17,700);
+  text('Week 1 / Day 1 · 2027-01-02',60,132,12.5,600,wine);
+  text('— Set up the core structure',60,162,13.5,400,'#565552');
+  text('— Import notes & source refs',60,190,13.5,400,'#565552');
+  text('PDF · DOCX · pasted text · AI rulebook',60,249,11.5,400,muted);
+  const scan = 70 + ((Math.sin(t*Math.PI*2/7)+1)/2)*132;
+  line(58,scan,362,scan,'#d4d4d0',1.5);
+
+  text('02 / FOCUS & GUARD',450,52,10.5,700,muted);
+  box(450,76,300,38,10,'#fff',border);
+  text('Week 2 · Day 8',464,100,13.5,700);
+  box(690,85,48,20,999,wine,null); text('Today',714,98.5,9.5,700,'#fff','center');
+  checkbox(452,139,first); text('Drag to reorder (6-dot grip)',482,153,13.5);
+  checkbox(452,178,second); text('Carry over unfinished tasks',482,192,13.5);
+  text('Pip leaps to close Shorts, Reels & IG.',450,249,11.5,400,muted);
+
+  text('03 / KEEP THE PROGRESS',840,52,10.5,700,muted);
+  const progress = (first+second)/2;
+  text(`${Math.round(progress*100)}%`,840,144,60,700,wine);
+  text('rolling, instant, local.',840,178,14.5,400,'#565552');
+  box(840,204,300,6,999,'#e2e2de',null);
+  if(progress>.001) box(840,204,300*progress,6,999,wine,null);
+  dot(844,245,3.5); text('Saved in SQLite via Rust. All local.',856,249,11.5,400,muted);
+  [398,788].forEach(x => { line(x-6,141,x+2,149,'#b7b7b0',1.8); line(x+2,149,x-6,157,'#b7b7b0',1.8); });
 }
 
 function support(t) {
   setup(960,230);
-  box(1,1,958,228,12,paper,border);
-  text('THE OPTIONAL SIDE QUEST',35,51,10,600,muted);
+  box(1,1,958,228,18,paper,border);
+  text('THE OPTIONAL SIDE QUEST',35,51,10,700,muted);
   text('Fuel the next little win.',35,106,35,700);
-  text('Support the updates. And the ambitious console fund.',35,143,15,400,'#5f5e5b');
-  text('MADE WITH CARE. KEPT LOCAL.',35,196,10,600,muted);
+  text('Support the updates. And the ambitious console fund.',35,143,15,400,'#565552');
+  text('MADE WITH CARE. KEPT LOCAL.',35,196,10,700,muted);
   c.save(); c.translate(745,116+Math.sin(t*Math.PI*2/5)*3);
   c.beginPath(); c.moveTo(-62,-36); c.bezierCurveTo(-84,-35,-89,-12,-98,31);
   c.bezierCurveTo(-106,66,-82,72,-62,51);c.lineTo(-40,30);c.lineTo(40,30);
@@ -130,13 +198,13 @@ function support(t) {
   line(-65,-4,-37,-4,ink,3);line(-51,-18,-51,10,ink,3);
   const active=Math.floor(t*1.2)%4;
   [[52,-19],[67,-4],[52,11],[37,-4]].forEach(([x,y],i)=>{
-    c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fillStyle=i===active?green:'#e9e9e7';c.fill();
+    c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fillStyle=i===active?wine:'#e9e9e7';c.fill();
   });
   box(-16,-13,32,19,4,paper,border);line(-5,19,5,19,'#d3d3d1',2);
   c.restore();
   const sparkle=0.65+Math.sin(t*Math.PI*2/5)*.2;
   c.save();c.globalAlpha=sparkle;
-  line(862,53,862,71,green,1.5);line(853,62,871,62,green,1.5);
+  line(862,53,862,71,wine,1.5);line(853,62,871,62,wine,1.5);
   line(618,172,618,184,'#b7b7b0',1.5);line(612,178,624,178,'#b7b7b0',1.5);c.restore();
 }
 
@@ -144,6 +212,6 @@ window.renderReadme = (kind,t) => {
   ({hero,flow,support})[kind](t);
   return canvas.toDataURL('image/png').split(',')[1];
 };
-hero(3.4);
+hero(3.6);
 </script>
 </html>

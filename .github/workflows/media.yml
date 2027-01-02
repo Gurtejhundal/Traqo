@@ -1,0 +1,59 @@
+name: Capture README media
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  media:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: 'backend/requirements*.txt'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: npm ci
+      - run: npm run setup
+      - run: npm run build
+      - name: Render vector README artwork
+        run: node scripts/render-readme-pillow.cjs
+        env:
+          TRAQO_BACKEND_PYTHON: '${{ github.workspace }}/.venv-desktop/Scripts/python.exe'
+      - name: Capture real v3.0.0 screenshots and Pip leap frames
+        run: node scripts/capture-showcase.cjs
+        env:
+          TRAQO_RUST_BACKEND_BIN: '${{ github.workspace }}/dist/backend/traqo-backend/traqo-backend.exe'
+      - name: Encode animated GIFs
+        run: |
+          .venv-desktop/Scripts/python.exe scripts/encode-gifs.py demo
+          .venv-desktop/Scripts/python.exe scripts/encode-gifs.py pip-leap
+      - name: Upload media bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: readme-media-v3
+          path: |
+            docs/readme/hero.gif
+            docs/readme/hero.png
+            docs/readme/flow.gif
+            docs/readme/flow.png
+            docs/readme/support.gif
+            docs/readme/support.png
+            docs/screenshots/*.png
+            docs/screenshots/*.gif
+          if-no-files-found: error
+          retention-days: 7

@@ -54,6 +54,13 @@ def main() -> int:
         tmp_base = Path(sys.argv[2])
         for name, fps in [("hero", 10), ("flow", 10), ("support", 10)]:
             encode_gif(tmp_base / name, ROOT / "docs" / "readme" / f"{name}.gif", round(1000 / fps), colors=48, shared_palette=True)
+    elif mode == "pip-leap":
+        frames_dir = ROOT / "test-results" / "pip-leap-frames"
+        count = len(list(frames_dir.glob("*.png")))
+        durations = [75] * count
+        if count >= 1:
+            durations[-1] = 1100
+        encode_gif(frames_dir, ROOT / "docs" / "screenshots" / "pip-leap.gif", durations, max_width=720, colors=64, shared_palette=True)
     else:
         raise SystemExit(f"Unknown mode: {mode}")
     return 0
