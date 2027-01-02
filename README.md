@@ -40,8 +40,8 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
       <p><img src="docs/readme/os/windows.svg" width="28" height="28" alt="Windows"></p>
       <h3>Windows</h3>
       <p>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.4.0/Traqo-2.4.0-win-x64.exe"><b>↓ x64 (Intel / AMD)</b></a><br>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.4.0/Traqo-2.4.0-win-arm64.exe"><b>↓ ARM64</b></a>
+        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-win-x64.exe"><b>↓ x64 (Intel / AMD)</b></a><br>
+        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-win-arm64.exe"><b>↓ ARM64</b></a>
       </p>
       <sub>Windows 10 / 11 · .exe</sub>
     </td>
@@ -49,8 +49,8 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
       <p><img src="docs/readme/os/apple.svg" width="28" height="28" alt="macOS"></p>
       <h3>macOS</h3>
       <p>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.4.0/Traqo-2.4.0-mac-arm64.dmg"><b>↓ Apple Silicon</b></a> · <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.4.0/Traqo-2.4.0-mac-arm64.zip">ZIP</a><br>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.4.0/Traqo-2.4.0-mac-x64.dmg"><b>↓ Intel</b></a> · <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.4.0/Traqo-2.4.0-mac-x64.zip">ZIP</a>
+        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-mac-arm64.dmg"><b>↓ Apple Silicon</b></a> · <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-mac-arm64.zip">ZIP</a><br>
+        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-mac-x64.dmg"><b>↓ Intel</b></a> · <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-mac-x64.zip">ZIP</a>
       </p>
       <sub>macOS 13+ · .dmg / .zip</sub>
     </td>
@@ -58,8 +58,8 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
       <p><img src="docs/readme/os/linux.svg" width="28" height="28" alt="Linux"></p>
       <h3>Linux</h3>
       <p>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.4.0/Traqo-2.4.0-linux-x86_64.AppImage"><b>↓ AppImage (x64)</b></a><br>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.4.0/Traqo-2.4.0-linux-amd64.deb"><b>↓ DEB (amd64)</b></a>
+        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-linux-x86_64.AppImage"><b>↓ AppImage (x64)</b></a><br>
+        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-linux-amd64.deb"><b>↓ DEB (amd64)</b></a>
       </p>
       <sub>Ubuntu 22.04+ · x64 only</sub>
     </td>
@@ -67,9 +67,9 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
 </table>
 
 <p align="center">
-  <a href="https://github.com/Gurtejhundal/Traqu/releases/latest"><b>v2.4.0 (Latest)</b></a>
+  <a href="https://github.com/Gurtejhundal/Traqu/releases/latest"><b>v3.0.0 (Latest)</b></a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v2.4.0/SHA256SUMS.txt">SHA-256 checksums</a>
+  <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/SHA256SUMS.txt">SHA-256 checksums</a>
   &nbsp; · &nbsp;
   <a href="https://github.com/Gurtejhundal/Traqu/releases">All releases</a>
 </p>
@@ -82,7 +82,7 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
 - **Linux:** install the `.deb`, or mark the `.AppImage` executable (may need FUSE 2). Linux ARM builds are not provided.
 - **Unsigned &amp; manual updates:** installers are unsigned (SmartScreen / Gatekeeper may prompt). Auto-update is not enabled; download newer installers directly—your local data stays intact.
 - **Verify:** `sha256sum -c SHA256SUMS.txt` (or `Get-FileHash <file> -Algorithm SHA256`).
-- **Earlier releases:** `v2.3.0`, `v2.2.0`, `v2.1.0`, `v2.0.0`, `v1.8.2`, and `android-v1.8.2` are under [All releases](https://github.com/Gurtejhundal/Traqu/releases) (Android is not part of v2.x). Full changes: [`CHANGELOG.md`](CHANGELOG.md).
+- **Earlier releases:** `v2.4.0`, `v2.3.0`, `v2.2.0`, `v2.1.0`, `v2.0.0`, `v1.8.2`, and `android-v1.8.2` are under [All releases](https://github.com/Gurtejhundal/Traqu/releases) (Android is not part of v2.x–v3.x). Full changes: [`CHANGELOG.md`](CHANGELOG.md).
 
 </details>
 
