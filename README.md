@@ -1,36 +1,47 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/hero.png">
-    <img src="docs/readme/hero.gif" alt="Traqo v2.0 — big plans, small steady wins. A calm white-and-ink roadmap illustration with wine checkboxes, Pip focus, and a local Rust engine." width="1200">
+    <img src="docs/readme/hero.gif" alt="Traqo v3.0 — big plans, small steady wins. A calm solid white-and-ink workspace with wine checkboxes, Overview/Focus sliding pill, rolling progress bar, and Pip smiling in the corner." width="1200">
   </picture>
 </p>
 
-<p align="center"><b>your next chapter, one checkbox at a time.</b><br>Turn a PDF, a Word document, or that very ambitious pasted plan into a roadmap you can actually follow — now powered by a native Rust engine with Pip beside you.</p>
-
 <p align="center">
-  <a href="#get-the-app"><b>↓ Get the app</b></a> &nbsp; · &nbsp;
-  <a href="#see-it-in-action"><b>See it in action</b></a> &nbsp; · &nbsp;
-  <a href="#meet-pip"><b>Meet Pip</b></a> &nbsp; · &nbsp;
-  <a href="#run-from-source"><b>Run from source</b></a> &nbsp; · &nbsp;
-  <a href="#support-the-next-update"><b>The side quest 🎮</b></a>
+  <b>your next chapter, one checkbox at a time.</b><br>
+  Turn any PDF, Word doc, or pasted sprint into a calm, dated roadmap — with collapsible weeks, crisp solid surfaces, a native Rust engine, and <b>Pip</b> guarding your focus.
 </p>
 
-<p align="center"><code>Linux · Windows x64/ARM64 · macOS</code> &nbsp; <code>offline ready</code> &nbsp; <code>no account</code> &nbsp; <code>Rust engine</code> &nbsp; <code>local SQLite</code></p>
+<p align="center">
+  <a href="#get-the-app"><b>↓ Get Traqo 3.0</b></a> &nbsp; · &nbsp;
+  <a href="#see-it-in-action"><b>See it in action</b></a> &nbsp; · &nbsp;
+  <a href="#meet-pip"><b>Meet Pip</b></a> &nbsp; · &nbsp;
+  <a href="#whats-new-in-v30"><b>What’s new in v3.0</b></a> &nbsp; · &nbsp;
+  <a href="#run-from-source"><b>Run from source</b></a> &nbsp; · &nbsp;
+  <a href="#support-the-next-update"><b>Side quest</b></a>
+</p>
+
+<p align="center">
+  <code>Windows x64 / ARM64 · macOS · Linux</code> &nbsp;
+  <code>offline ready</code> &nbsp;
+  <code>no account</code> &nbsp;
+  <code>Rust engine</code> &nbsp;
+  <code>local SQLite</code> &nbsp;
+  <code>no glass blur</code>
+</p>
 
 ---
 
 ## From “saved for later” to “done.”
 
-The study plan is in a PDF. The project roadmap is in a chat. The next step is somewhere on page 37.
+The study plan is buried in a PDF. The sprint outline lives in a chat. Today’s actual step is hiding somewhere on page 37.
 
-**Traqo gives the plan a place to live.** Import it, keep its sections and useful context, then work through one clear area at a time. Check something off. Add a note. Let **Pip** keep the timer and guard your focus. Come back tomorrow with your progress still right where you left it.
+**Traqo gives the plan a quiet place to live.** Import it, keep its sections and supporting context, group dates into a collapsible week tree, and work through **one clear day at a time**. Check off a task and watch the counter roll. Drag priorities into place. Let **Pip** keep time—and leap straight to the close button if you drift into Shorts, Reels, or Instagram.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/flow.png">
-  <img src="docs/readme/flow.gif" alt="Illustrated workflow: bring a plan with PDF, DOCX, pasted text, or the AI rulebook; stay focused with Pip; and save progress locally in SQLite via Rust." width="1200">
+  <img src="docs/readme/flow.gif" alt="Three-step Traqo v3.0 workflow: bring a dated plan via PDF, DOCX, pasted text, or the AI rulebook; focus and guard with Pip; keep rolling progress saved locally in SQLite via Rust." width="1200">
 </picture>
 
-<sub>The animations above illustrate the workflow. The captures below come straight from the real packaged Traqo + Pip v2.0 desktop app.</sub>
+<sub>The animations above illustrate the flow. Every app screenshot and walkthrough GIF below comes directly from the running Traqo v3.0 desktop app with sample plans.</sub>
 
 ## Get the app
 
@@ -40,8 +51,8 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
       <p><img src="docs/readme/os/windows.svg" width="28" height="28" alt="Windows"></p>
       <h3>Windows</h3>
       <p>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-win-x64.exe"><b>↓ x64 (Intel / AMD)</b></a><br>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-win-arm64.exe"><b>↓ ARM64</b></a>
+        <a href="https://github.com/Gurtejhundal/Traqo/releases/download/v3.0.0/Traqo-3.0.0-win-x64.exe"><b>↓ x64 (Intel / AMD)</b></a><br>
+        <a href="https://github.com/Gurtejhundal/Traqo/releases/download/v3.0.0/Traqo-3.0.0-win-arm64.exe"><b>↓ ARM64</b></a>
       </p>
       <sub>Windows 10 / 11 · .exe</sub>
     </td>
@@ -49,8 +60,8 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
       <p><img src="docs/readme/os/apple.svg" width="28" height="28" alt="macOS"></p>
       <h3>macOS</h3>
       <p>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-mac-arm64.dmg"><b>↓ Apple Silicon</b></a> · <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-mac-arm64.zip">ZIP</a><br>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-mac-x64.dmg"><b>↓ Intel</b></a> · <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-mac-x64.zip">ZIP</a>
+        <a href="https://github.com/Gurtejhundal/Traqo/releases/download/v3.0.0/Traqo-3.0.0-mac-arm64.dmg"><b>↓ Apple Silicon</b></a> · <a href="https://github.com/Gurtejhundal/Traqo/releases/download/v3.0.0/Traqo-3.0.0-mac-arm64.zip">ZIP</a><br>
+        <a href="https://github.com/Gurtejhundal/Traqo/releases/download/v3.0.0/Traqo-3.0.0-mac-x64.dmg"><b>↓ Intel</b></a> · <a href="https://github.com/Gurtejhundal/Traqo/releases/download/v3.0.0/Traqo-3.0.0-mac-x64.zip">ZIP</a>
       </p>
       <sub>macOS 13+ · .dmg / .zip</sub>
     </td>
@@ -58,8 +69,8 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
       <p><img src="docs/readme/os/linux.svg" width="28" height="28" alt="Linux"></p>
       <h3>Linux</h3>
       <p>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-linux-x86_64.AppImage"><b>↓ AppImage (x64)</b></a><br>
-        <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/Traqo-3.0.0-linux-amd64.deb"><b>↓ DEB (amd64)</b></a>
+        <a href="https://github.com/Gurtejhundal/Traqo/releases/download/v3.0.0/Traqo-3.0.0-linux-x86_64.AppImage"><b>↓ AppImage (x64)</b></a><br>
+        <a href="https://github.com/Gurtejhundal/Traqo/releases/download/v3.0.0/Traqo-3.0.0-linux-amd64.deb"><b>↓ DEB (amd64)</b></a>
       </p>
       <sub>Ubuntu 22.04+ · x64 only</sub>
     </td>
@@ -67,11 +78,11 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
 </table>
 
 <p align="center">
-  <a href="https://github.com/Gurtejhundal/Traqu/releases/latest"><b>v3.0.0 (Latest)</b></a>
+  <a href="https://github.com/Gurtejhundal/Traqo/releases/latest"><b>v3.0.0 (Latest)</b></a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/Gurtejhundal/Traqu/releases/download/v3.0.0/SHA256SUMS.txt">SHA-256 checksums</a>
+  <a href="https://github.com/Gurtejhundal/Traqo/releases/download/v3.0.0/SHA256SUMS.txt">SHA-256 checksums</a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/Gurtejhundal/Traqu/releases">All releases</a>
+  <a href="https://github.com/Gurtejhundal/Traqo/releases">All releases</a>
 </p>
 
 <details>
@@ -80,9 +91,9 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
 - **Windows:** run the `.exe` setup installer.
 - **macOS:** open the `.dmg` and drag **Traqo** to Applications, or extract the `.zip`.
 - **Linux:** install the `.deb`, or mark the `.AppImage` executable (may need FUSE 2). Linux ARM builds are not provided.
-- **Unsigned &amp; manual updates:** installers are unsigned (SmartScreen / Gatekeeper may prompt). Auto-update is not enabled; download newer installers directly—your local data stays intact.
-- **Verify:** `sha256sum -c SHA256SUMS.txt` (or `Get-FileHash <file> -Algorithm SHA256`).
-- **Earlier releases:** `v2.4.0`, `v2.3.0`, `v2.2.0`, `v2.1.0`, `v2.0.0`, `v1.8.2`, and `android-v1.8.2` are under [All releases](https://github.com/Gurtejhundal/Traqu/releases) (Android is not part of v2.x–v3.x). Full changes: [`CHANGELOG.md`](CHANGELOG.md).
+- **Unsigned &amp; manual updates:** installers are unsigned (SmartScreen / Gatekeeper may prompt). Auto-update is not enabled; download newer installers directly—your local data directory stays separate and intact.
+- **Verify downloads:** `sha256sum -c SHA256SUMS.txt` (or `Get-FileHash <file> -Algorithm SHA256` in PowerShell).
+- **Earlier releases:** `v2.4.0`, `v2.3.0`, `v2.2.0`, `v2.1.0`, `v2.0.0`, `v1.8.2`, and `android-v1.8.2` are under [All releases](https://github.com/Gurtejhundal/Traqo/releases) (Android is not part of `v2.x–v3.x`). Full changelog: [`CHANGELOG.md`](CHANGELOG.md).
 
 </details>
 
@@ -90,47 +101,68 @@ The study plan is in a PDF. The project roadmap is in a chat. The next step is s
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/roadmap.png">
-    <img src="docs/screenshots/desktop-demo.gif" alt="Real packaged Traqo + Pip v2.0 walkthrough: browse the library, import a roadmap, view the AI rulebook, complete tasks, open Pip’s daily focus panel, and return to the library." width="1080">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/overview.png">
+    <img src="docs/screenshots/desktop-demo.gif" alt="Real Traqo v3.0 desktop walkthrough: browse the library, import a dated roadmap, open the AI rulebook, check off tasks on Today, explore the collapsible week tree in Overview, open Pip’s daily focus dialog, and return to the library." width="1080">
   </picture>
 </p>
 
-<p align="center"><sub>Real packaged Electron captures (v2.0.0) · sample plans · no personal workspace data</sub></p>
+<p align="center"><sub>Real Traqo v3.0 captures · sample dated plans · zero personal workspace data</sub></p>
 
 <table>
-  <tr><th>Your plans, together</th><th>One section, in focus</th></tr>
+  <tr><th>Collapsible week tree &amp; wine accents</th><th>Focused Today view &amp; drag grip</th></tr>
   <tr>
-    <td valign="top"><a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" alt="Traqo library with Pip companion, three sample roadmaps, and completion progress" width="460"></a></td>
-    <td valign="top"><a href="docs/screenshots/roadmap.png"><img src="docs/screenshots/roadmap.png" alt="A focused roadmap section with contents navigation, Continue roadmap button, wine checkmarks, and progress" width="460"></a></td>
+    <td valign="top"><a href="docs/screenshots/overview.png"><img src="docs/screenshots/overview.png" alt="Traqo v3.0 Overview showing a collapsible week tree with Week 1 collapsed, Week 2 expanded with a wine Current badge, Past (3) disclosure, and solid crisp surfaces" width="460"></a></td>
+    <td valign="top"><a href="docs/screenshots/roadmap.png"><img src="docs/screenshots/roadmap.png" alt="Traqo v3.0 Focus view showing Today’s dated tasks, 6-dot drag grips, carry-over card, tomorrow preview, and rolling progress bar" width="460"></a></td>
   </tr>
-  <tr><th>Pip keeps time & streaks</th><th>Copy-ready AI rulebook</th></tr>
+  <tr><th>Your plans, together</th><th>Pip focus &amp; streaks</th></tr>
   <tr>
-    <td valign="top"><a href="docs/screenshots/pip-focus.png"><img src="docs/screenshots/pip-focus.png" alt="Pip daily focus dialog showing streak progress, timer selector, Start focus button, and Companion settings" width="460"></a></td>
-    <td valign="top"><a href="docs/screenshots/rulebook.png"><img src="docs/screenshots/rulebook.png" alt="AI rulebook dialog with copyable prompt instructions for generating importable Traqo study plans" width="460"></a></td>
+    <td valign="top"><a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" alt="Traqo v3.0 Library showing smiling Pip, three sample roadmaps, static top navbar with sliding pill, and wine completion bars" width="460"></a></td>
+    <td valign="top"><a href="docs/screenshots/pip-focus.png"><img src="docs/screenshots/pip-focus.png" alt="Pip daily focus dialog showing streak progress dots, rolling counters, duration picker, and Start focus button" width="460"></a></td>
+  </tr>
+  <tr><th>Import a plan (dated or undated)</th><th>Copy-ready AI rulebook</th></tr>
+  <tr>
+    <td valign="top"><a href="docs/screenshots/import.png"><img src="docs/screenshots/import.png" alt="Traqo v3.0 Import a plan view with solid Upload/Paste sliding pill and a dated sprint outline" width="460"></a></td>
+    <td valign="top"><a href="docs/screenshots/rulebook.png"><img src="docs/screenshots/rulebook.png" alt="Solid crisp AI rulebook dialog with copyable instructions for generating Traqo-ready study plans" width="460"></a></td>
   </tr>
 </table>
 
-<details>
-<summary>Take a closer look at importing a plan</summary>
-
-![Paste a roadmap or upload a document](docs/screenshots/import.png)
-
-</details>
-
 ## Meet Pip
 
-Pip is a quiet, wine-colored desktop cat companion built directly into Traqo:
+Pip is a wine-colored desktop cat companion built directly into Traqo — quiet when you’re working, dramatic when you’re doomscrolling.
 
-- **Focus sessions & daily streaks:** pick `2`, `5`, `15`, `25`, or `45` minutes, track daily active dots, and pause automatically after 3 idle minutes.
-- **Moods & sounds:** awake, happy, sleepy, bored, dizzy on quick pets, and angry during distraction warnings (with optional `chirp.wav`, `trill.wav`, and `yowl.wav` alerts).
-- **Floating desktop companion:** optional always-on-top window whose eyes gently follow your cursor.
-- **Browser focus (`browser-pip/`):** load the unpacked extension in Chrome or Edge to keep regular YouTube lectures open while warning before closing Shorts, Reels, sustained social feeds, or extended WhatsApp Web chats (15 min limit).
-- **Windows desktop app nudges:** optionally pause focus and warn 15 seconds before gently sending `WM_CLOSE` to selected distracting apps (no titles, URLs, keys, or screen contents are ever collected).
-- **AI rulebook & Continue roadmap:** copy structured formatting rules into ChatGPT, Claude, or another assistant so generated plans import cleanly—or append new sections onto an existing roadmap.
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/pip-leap.png">
+    <img src="docs/screenshots/pip-leap.gif" alt="Illustration of Pip’s leap-to-close-button physics: angry crouch wind-up, parabolic arc to the window’s X button, paw slam sending WM_CLOSE, and smug return landing." width="680">
+  </picture>
+</p>
 
-## What changed in v2.0.0 (same experience, faster engine)
+<p align="center"><sub>Vector stage demo of Pip’s real <code>study:leap</code> physics phases (crouch → parabolic jump → paw slam + <code>WM_CLOSE</code> → return arc → damped land).</sub></p>
 
-Traqo v2.0.0 keeps the exact `Traqo + Pip` design, 4-table SQLite database, 24 HTTP routes, identifiers, and user-data folder while replacing the Python runtime backend and MCP script with native Rust (`traqo-server` + `traqo-mcp`).
+- **Focus timer &amp; streaks:** pick `2`, `5`, `15`, `25`, or `45` minutes; auto-pauses after 3 idle minutes; tracks daily active dots and rolling streaks.
+- **Moods &amp; sounds:** awake, happy, sleepy, bored, dizzy on quick pets, and angry during distraction warnings (optional `chirp.wav`, `trill.wav`, and `yowl.wav` alerts).
+- **Floating companion:** optional always-on-top cat window whose eyes follow your cursor across your display — fixed HiDPI bounds prevent downward drift during drags.
+- **Browser focus (`browser-pip/`):** load the unpacked extension in Chrome or Edge to keep regular YouTube lectures open while warning before closing Shorts, Reels, endless feeds, or long WhatsApp Web sessions (15 min limit).
+- **Windows app &amp; PWA guard:** matches both native executable names and browser/PWA window titles locally inside the PowerShell helper (titles are never stored, returned, or logged). Turn on **Companion settings → Close selected windows at the limit** so Pip leaps in after a **10-second** countdown for `Instagram`, `TikTok`, and `Reddit` (`WhatsApp` gets 15 min; other apps get 3 min).
+- **AI rulebook &amp; Continue roadmap:** copy clean formatting rules into ChatGPT, Claude, or another assistant—or append new sections straight onto an existing roadmap.
+
+## What’s new in v3.0
+
+Traqo v3.0 brings **Apple UI Design v2** concepts into Traqo’s white-and-ink + wine (`#500b1b`) design language — **without Liquid Glass blur** — alongside dated roadmaps, week trees, smooth drag reordering, and Pip’s leap physics:
+
+| Area | What changed |
+| --- | --- |
+| **Crisp solid surfaces (no glass)** | Removed all `backdrop-filter` blur and translucent `--glass-bg` layers in favor of clean, high-contrast solid surfaces and 3-level elevation tokens (`--elev-1/2/3`). |
+| **Geometry &amp; typography** | Concentric squircle corner radii (`--radius-xs`–`--radius-xl`, CSS `corner-shape: squircle` with SVG fallback), SF Pro / Inter system font stack, optical sizing, tighter heading tracking, and `tabular-nums`. |
+| **Magnetic elastic pill &amp; static navbar** | Single persistent dual-edge spring pill (`useSlidingIndicator.js`) across the navbar, Import tabs, and Overview/Focus/filter controls — supports rapid reversals, drag-to-scrub with `80ms` velocity projection, and zero navbar jitter (`scrollbar-gutter: stable`). |
+| **Rolling numbers &amp; motion** | Accessible `RollingNumber` counters roll only changed digits on progress, percentages, and streaks; smooth `details::details-content` disclosures, capped stagger reveals, smooth delete exits, discrete dialog transitions, and `.symbol-swap`. |
+| **Mobile sheets &amp; accessibility** | Bottom-anchored sheet layout for Focus and Rulebook dialogs on narrow screens (`safe-area-inset-bottom`), crisp wine `:focus-visible` rings, `44px` coarse-pointer touch targets, `forced-colors` rules, capability-checked haptics (`haptic.js`), and full `prefers-reduced-motion` support. |
+| **Collapsible week tree &amp; drag grip** | `Week 1`, `Week 2`, … grouped in both sidebar and Overview with `Past (N)` collapsed by default, `Today` / `Current` wine badges, 3-day carry-over card, and smooth 60fps 6-dot `TaskGrip` reordering tracked on `window` pointer listeners. |
+| **Pip leap-to-close &amp; PWA fix** | Local-only Edge/Chrome PWA detection (`Instagram`, `TikTok`, `Reddit` 10s countdown) plus Pip’s 60fps parabolic jump, paw slam, and `WM_CLOSE` strike. |
+
+## Same fast, local Rust engine
+
+Under the hood, Traqo keeps its **4-table SQLite schema**, `local_owner` single-user local workspace, and native Rust backend (`traqo-server` + `traqo-mcp`) introduced in v2.0.0.
 
 Measured locally on **Windows x64** (3-run median, pure `Traqo + Pip` Python 3.12.16 vs stripped release `traqo-server.exe`, `7.76 MB`):
 
@@ -142,42 +174,41 @@ Measured locally on **Windows x64** (3-run median, pure `Traqo + Pip` Python 3.1
 | Loaded RSS (10×40-task imports) | `76.39 MB` | `10.35 MB` | **7.4× lower** |
 | 10×40-task import latency | `409.4 ms` | `144.7 ms` | **2.8× faster** |
 
-`traqo-mcp` is a standalone `3.14 MB` zero-extra-dependency Rust stdio MCP server (`roadmap_rules`, `list_roadmaps`, `roadmap_progress`) matching `scripts/traqo_mcp.py` 9/9 over JSON-RPC. Layout-aware PDF import keeps `pdfplumber`/`pypdfium2` via the focused `traqo-pdf-helper` sidecar so tables and outline semantics stay identical.
+Layout-aware PDF import keeps `pdfplumber` / `pypdfium2` via the focused `traqo-pdf-helper` sidecar so table and outline fidelity stays intact.
 
-## A little less friction. A little more follow-through.
+## Everything stays on your computer
 
 | When your plan looks like… | Traqo helps you… |
 | --- | --- |
-| A long PDF, DOCX, or pasted chat response | Import it into sections and tasks |
-| Weeks, phases, sprints, or several parallel tracks | Keep a structure you can navigate |
-| Notes, tables, code, and supporting material | Keep useful context with the roadmap |
-| Too much to look at all at once | Choose a section and focus on the next step |
-| “I should probably revisit this” | Add notes, checklists, counters, bookmarks, labels, or due dates |
-| A plan you want to take elsewhere | Export to PDF or Word |
-| Something you want to keep to yourself | Work locally, with no account or hosted sign-in |
+| A long PDF, DOCX, or pasted chat response | Import it into structured sections and tasks |
+| Weeks, days, phases, or parallel tracks | Navigate cleanly with the collapsible week tree |
+| Unfinished tasks from yesterday | Review and carry over only the last 3 days |
+| Out-of-order priorities | Drag tasks smoothly with the 6-dot grip or arrow keys |
+| Notes, tables, code, and links | Keep context attached instead of scattered |
+| Distracting apps or feeds | Let Pip keep time and leap in to close them |
+| A plan you want elsewhere | Export to PDF or Word |
 
-**Your work stays on your computer.** The desktop app starts its own private local service and saves roadmaps in SQLite inside your OS user-data folder, with daily pre-startup snapshots under `backups/roadmap-YYYY-MM-DD.db`. Updating the app keeps that folder separate from the installed program.
+Your desktop data lives in SQLite inside your OS user-data folder, with daily pre-startup snapshots under `backups/roadmap-YYYY-MM-DD.db`. Use **File → Show Data Folder** or **File → Show Logs** (press **Alt** on Windows/Linux to reveal the menu).
 
-Use **File → Show Data Folder** to find your workspace and **File → Show Logs** for diagnostics. On Linux and Windows, press **Alt** to reveal the menu.
-
-## Small shortcuts. Useful momentum.
+### Keyboard shortcuts
 
 | Action | Linux / Windows | macOS |
 | --- | --- | --- |
 | New roadmap | `Ctrl + N` | `Cmd + N` |
-| Back to the library | `Ctrl + Shift + L` | `Cmd + Shift + L` |
-| Reload the workspace | `Ctrl + R` | `Cmd + R` |
+| Back to library | `Ctrl + Shift + L` | `Cmd + Shift + L` |
+| Reload workspace | `Ctrl + R` | `Cmd + R` |
+| Reorder focused task grip | `↑` / `↓` | `↑` / `↓` |
 
-## Agent / MCP integration
+### Agent / MCP integration
 
-Traqo exposes three **read-only** stdio MCP tools (`roadmap_rules`, `list_roadmaps`, `roadmap_progress`) reading your local `roadmap.db` in `?mode=ro` mode:
+Traqo exposes three **read-only** stdio MCP tools (`roadmap_rules`, `list_roadmaps`, `roadmap_progress`) reading `roadmap.db` in `?mode=ro` mode:
 
-- **Packaged Rust binary (no Python needed):** `traqo-mcp` (or `traqo-mcp.exe` inside the installed `resources/backend/traqo-backend/` folder)
+- **Packaged Rust binary (no Python needed):** `traqo-mcp` (or `traqo-mcp.exe` inside `resources/backend/traqo-backend/`)
 - **Source Python fallback:** `uv run --script scripts/traqo_mcp.py` (configured in `.mcp.json` and `.codex/config.toml`; requires `mcp>=1.20,<2`)
 
 ## Run from source
 
-For development, use **Node.js 24**, **Rust stable** (`rustfmt`, `clippy`), and **Python 3.12** (used for building `traqo-pdf-helper` and running differential reference tests):
+Requirements: **Node.js 24**, **Rust stable** (`rustfmt`, `clippy`), and **Python 3.12** (for `traqo-pdf-helper` and differential parity tests).
 
 ```bash
 npm ci
@@ -185,27 +216,25 @@ npm run setup
 npm start
 ```
 
-Build an installer for your current OS with `npm run dist`. Output goes into `release/`. Each OS and CPU architecture builds natively in [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml).
+Build an installer for your OS with `npm run dist` (output lands in `release/`). All 5 OS/architecture targets build and pass E2E tests natively in [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml).
 
-| Need the details? | Start here |
+| Documentation | Link |
 | --- | --- |
-| Desktop architecture, builds, tests, and moving an existing database | [Desktop guide](docs/DESKTOP.md) |
-| Release notes, verified benchmarks, and rollback steps | [Changelog](CHANGELOG.md) |
-| Rust ADRs, Tauri 2 evaluation, `pdfplumber` research, and obligations report | [`rust/DECISIONS.md`](rust/DECISIONS.md) · [`rust/MAP.md`](rust/MAP.md) |
-| Run the web app and API separately, or use the Windows browser launcher | [Development guide](docs/DEVELOPMENT.md) |
-| Source and regeneration notes for these animations | [README media](docs/readme/README.md) |
-
-React + Vite for the workspace and Pip companion. Rust (`axum`, `tokio`, `rusqlite`) for the local desktop engine and MCP server, plus `traqo-pdf-helper` (`pdfplumber`) for layout-aware PDF import. Electron 45 for the desktop shell.
+| Desktop architecture, builds, tests & backups | [`docs/DESKTOP.md`](docs/DESKTOP.md) |
+| Full changelog & version history | [`CHANGELOG.md`](CHANGELOG.md) |
+| Rust ADRs, Tauri 2 evaluation & obligations | [`rust/DECISIONS.md`](rust/DECISIONS.md) · [`rust/MAP.md`](rust/MAP.md) |
+| Web/API development setup | [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) |
+| Regenerating README artwork & captures | [`docs/readme/README.md`](docs/readme/README.md) · [`.github/workflows/media.yml`](.github/workflows/media.yml) |
 
 <details>
 <summary>Practical limits, platform scope & rollback</summary>
 
-- **PDFs:** Selectable text is required; scanned image PDFs need OCR before import. `traqo-pdf-helper` still bundles Python `pdfplumber`/`pypdfium2` to preserve visual table/outline fidelity.
-- **Tauri 2:** Evaluated in [`rust/research/tauri-evaluation.md`](rust/research/tauri-evaluation.md); Electron 45 is retained for v2.0.0 so header-injected tokens, `will-download`, floating Pip transparency, cursor gaze, system idle pause, audio autoplay, and cross-OS Chromium rendering stay identical.
-- **`rust-anything` obligations:** `obligations --check` on `backend/` exits `1` (`338` uncovered items + `5` unattested families; `0` waived/attested). See [`rust/research/obligations-report.md`](rust/research/obligations-report.md).
-- **Web & Android scope:** Pure `Traqo + Pip` retains `vercel.json` web deployment (`frontend/` + Python `backend/main.py` with `DATABASE_URL` SQLite/PostgreSQL). There is **no Android / Capacitor project** in this baseline.
-- **Security & signing:** Single-user local workspace (`local_owner` is not multi-user auth), no cloud sync, no automatic updates, no database encryption, and **unsigned installers** until signing/notarization credentials are configured.
-- **Rollback:** Quit Traqo, restore `roadmap.db` from `<dataDir>/backups/` (or your own external backup), and launch the previous `Traqo` build against the unchanged 4-table SQLite schema.
+- **PDFs:** Selectable text is required; scanned image PDFs need OCR before import. `traqo-pdf-helper` still bundles Python `pdfplumber` / `pypdfium2` to preserve visual table/outline fidelity.
+- **Tauri 2:** Evaluated in [`rust/research/tauri-evaluation.md`](rust/research/tauri-evaluation.md); Electron 45 is retained so header-injected tokens, `will-download`, floating Pip transparency, cursor gaze, system idle pause, audio autoplay, and cross-OS Chromium rendering stay identical.
+- **Windows closing toggle:** Pip only closes desktop windows when **Companion settings → Close selected windows at the limit** is checked (`prefs.close: true`). Multi-monitor HiDPI close-button targeting may need minor offset tuning on scaled displays.
+- **Web & Android scope:** Retains `vercel.json` web deployment (`frontend/` + Python `backend/main.py` with `DATABASE_URL` SQLite/PostgreSQL). There is **no Android / Capacitor project** in `v2.x–v3.x`.
+- **Security & signing:** Single-user local workspace (no multi-user auth, cloud sync, auto-updates, or database encryption), and **unsigned desktop installers** until signing/notarization credentials are configured.
+- **Rollback:** Quit Traqo, restore `roadmap.db` from `<dataDir>/backups/`, and launch an earlier build against the unchanged 4-table SQLite schema.
 
 </details>
 
@@ -218,7 +247,7 @@ React + Vite for the workspace and Pip companion. Rust (`axum`, `tokio`, `rusqli
   </picture>
 </p>
 
-If Traqo helps you turn a plan into progress, you can help fuel the next update—or the ongoing PS5 side quest. Support is completely optional, and a GitHub star is appreciated too.
+If Traqo helps you turn a plan into progress, you can help fuel the next update—or the ongoing PS5 side quest. Support is completely optional, and a GitHub star means a lot too.
 
 <p align="center">
   <a href="docs/readme/upi-qr.png"><img src="docs/readme/upi-qr.png" alt="UPI payment QR for Gurtejbir Singh, reused unchanged from the .cnote README" width="205" height="205"></a><br>
