@@ -23,7 +23,113 @@ function attachCompanion(main, origin) {
     kind => notify(kind + ' · Click Pip to keep this tab open.', false))
   let position = saved.position
   let drag
+  let leaping = false
+  let leapTimer
   const size = { width: 144, height: 164 }
+  function sendLeap(payload) {
+    if (pet && !pet.isDestroyed()) pet.webContents.send('study:leap', payload)
+  }
+  function closeTargetPoint(rect, originPoint) {
+    if (rect && rect.right > rect.left && rect.bottom > rect.top) {
+      const dip = process.platform === 'win32'
+        ? screen.screenToDipRect(null, {
+            x: rect.left,
+            y: rect.top,
+            width: Math.max(1, rect.right - rect.left),
+            height: Math.max(1, rect.bottom - rect.top),
+          })
+        : { x: rect.left, y: rect.top, width: rect.right - rect.left, height: rect.bottom - rect.top }
+      const area = screen.getDisplayNearestPoint({ x: Math.round(dip.x + dip.width / 2), y: Math.round(dip.y + dip.height / 2) }).bounds
+      return {
+        x: Math.round(Math.max(area.x, Math.min(dip.x + dip.width - 22 - size.width * 0.56, area.x + area.width - size.width))),
+        y: Math.round(Math.max(area.y, Math.min(dip.y + 18 - size.height * 0.36, area.y + area.height - size.height))),
+      }
+    }
+    const area = screen.getDisplayNearestPoint(originPoint).bounds
+    return { x: Math.round(area.x + area.width - size.width), y: Math.round(area.y) }
+  }
+  function leapAndClose(target, onImpact) {
+    if (leaping || !pet || !ready || !pet.isVisible() || pet.isDestroyed()) {
+      onImpact?.()
+      return
+    }
+    leaping = true
+    drag = null
+    const startBounds = pet.getBounds()
+    const sx = Math.round(position?.x ?? startBounds.x)
+    const sy = Math.round(position?.y ?? startBounds.y)
+    const dst = closeTargetPoint(target?.rect, { x: sx, y: sy })
+    const dx = dst.x - sx
+    const dy = dst.y - sy
+    const dist = Math.hypot(dx, dy)
+    const arcH = Math.min(240, Math.max(95, dist * 0.34))
+    const retArcH = Math.min(130, Math.max(48, dist * 0.16))
+    const crouchMs = 220
+    const airMs = 580
+    const slapMs = 260
+    const returnMs = 560
+    const landMs = 320
+    const t0 = Date.now()
+    let impacted = false
+    pet.setAlwaysOnTop(true, 'screen-saver')
+    clearInterval(leapTimer)
+    leapTimer = setInterval(() => {
+      if (!pet || pet.isDestroyed()) {
+        clearInterval(leapTimer)
+        leaping = false
+        if (!impacted) { impacted = true; onImpact?.() }
+        return
+      }
+      const elapsed = Date.now() - t0
+      if (elapsed < crouchMs) {
+        const p = elapsed / crouchMs
+        const sq = 1 + 0.22 * Math.sin(p * Math.PI * 0.5)
+        sendLeap({ phase: 'crouch', sx: sq, sy: 1 / sq, rot: Math.sin(p * Math.PI * 6) * 4 })
+      } else if (elapsed < crouchMs + airMs) {
+        const p = (elapsed - crouchMs) / airMs
+        const ex = 1 - Math.pow(1 - p, 1.35)
+        const x = sx + dx * ex
+        const y = sy + dy * p - 4 * arcH * p * (1 - p)
+        // Approximate tangent for natural cat pitch and stretch along the jump arc.
+        const dxdt = dx * 1.35 * Math.pow(1 - p, 0.35)
+        const dydt = dy - 4 * arcH * (1 - 2 * p)
+        const speed = Math.min(1, Math.hypot(dxdt, dydt) / 900)
+        const rot = Math.max(-28, Math.min(28, (dxdt >= 0 ? 1 : -1) * Math.min(22, Math.abs(dydt) / 42)))
+        const stretchY = 1 + 0.2 * speed * (1 - Math.abs(2 * p - 1) * 0.25)
+        pet.setBounds({ x: Math.round(x), y: Math.round(y), width: size.width, height: size.height })
+        sendLeap({ phase: 'air', sx: 1 / stretchY, sy: stretchY, rot })
+      } else if (elapsed < crouchMs + airMs + slapMs) {
+        const p = (elapsed - crouchMs - airMs) / slapMs
+        pet.setBounds({ x: dst.x, y: dst.y, width: size.width, height: size.height })
+        if (!impacted && p >= 0.2) {
+          impacted = true
+          onImpact?.()
+        }
+        const slam = 1 + 0.24 * Math.sin(Math.min(1, p * 1.6) * Math.PI)
+        sendLeap({ phase: 'slap', sx: slam, sy: 1 / slam, rot: 0, impact: p })
+      } else if (elapsed < crouchMs + airMs + slapMs + returnMs) {
+        const p = (elapsed - crouchMs - airMs - slapMs) / returnMs
+        const ey = p * p * (3 - 2 * p)
+        const x = dst.x - dx * p
+        const y = dst.y - dy * ey - 4 * retArcH * p * (1 - p)
+        const rot = (dx >= 0 ? -1 : 1) * Math.sin(p * Math.PI) * 14
+        const stretchY = 1 + 0.14 * Math.sin(p * Math.PI)
+        pet.setBounds({ x: Math.round(x), y: Math.round(y), width: size.width, height: size.height })
+        sendLeap({ phase: 'return', sx: 1 / stretchY, sy: stretchY, rot })
+      } else if (elapsed < crouchMs + airMs + slapMs + returnMs + landMs) {
+        const p = (elapsed - crouchMs - airMs - slapMs - returnMs) / landMs
+        pet.setBounds({ x: sx, y: sy, width: size.width, height: size.height })
+        const bounce = Math.exp(-5 * p) * Math.cos(p * Math.PI * 3.5) * 0.2
+        sendLeap({ phase: 'land', sx: 1 + bounce, sy: 1 - bounce, rot: 0 })
+      } else {
+        clearInterval(leapTimer)
+        pet.setBounds({ x: sx, y: sy, width: size.width, height: size.height })
+        pet.setAlwaysOnTop(true, 'floating')
+        leaping = false
+        sendLeap({ phase: 'idle', sx: 1, sy: 1, rot: 0 })
+      }
+    }, 16)
+  }
   function onScreen(point) {
     const area = screen.getDisplayNearestPoint(point).workArea
     return {
@@ -76,6 +182,8 @@ function attachCompanion(main, origin) {
       if (!main.isDestroyed()) engine.action('settings', { floating: false })
     })
     pet.on('closed', () => {
+      clearInterval(leapTimer)
+      leaping = false
       ready = false
       drag = null
       pet = null
@@ -88,7 +196,11 @@ function attachCompanion(main, origin) {
     if (!tracking) monitor.stop()
     const sample = tracking ? monitor.sample(state.prefs.blocked) : {}
     const web = browser.status(Date.now())
-    state = engine.tick(Date.now(), powerMonitor.getSystemIdleTime(), sample.target, monitor.close, sample.error, web)
+    const requestClose = target => leapAndClose(target, () => monitor.close(target))
+    state = engine.tick(Date.now(), powerMonitor.getSystemIdleTime(), sample.target, requestClose, sample.error, web)
+    if (web.feed && web.countdown === 1 && state.prefs.floating && !leaping) {
+      leapAndClose(sample.target, null)
+    }
     if (web.unavailable && state.prefs.browser) state.issue = 'Browser connection unavailable'
     if (storageError) state.issue = storageError
     main.webContents.send('study:update', state)
@@ -107,11 +219,13 @@ function attachCompanion(main, origin) {
         event.senderFrame !== event.sender.mainFrame || !isWorkspaceURL(event.senderFrame.url, origin)) return
     if (type === 'open') return openWorkspace()
     if (overlay && type === 'drag-start') {
+      if (leaping) return
       const origin = position ? { x: position.x, y: position.y } : pet.getBounds()
       drag = { cursor: screen.getCursorScreenPoint(), bounds: { x: Math.round(origin.x), y: Math.round(origin.y) } }
       return
     }
     if (overlay && drag && type === 'drag-move') {
+      if (leaping) return
       const cursor = screen.getCursorScreenPoint()
       position = onScreen({
         x: drag.bounds.x + cursor.x - drag.cursor.x,
@@ -154,6 +268,7 @@ function attachCompanion(main, origin) {
   main.once('closed', () => {
     clearInterval(timer)
     clearInterval(checkpoint)
+    clearInterval(leapTimer)
     ipcMain.removeHandler('study:copy-prompt')
     ipcMain.removeListener('study:action', dispatch)
     monitor.stop()

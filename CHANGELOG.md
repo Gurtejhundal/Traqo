@@ -2,6 +2,23 @@
 
 All notable changes to Traqo Desktop are documented here.
 
+## 3.0.0 — Apple UI Design v2 & Pip Doomscroll Leap
+
+### Added
+- **Pip angry leap-to-close-button physics (`companion.cjs`, `Pip.jsx`, `Study.jsx`, `study.css`):** When doomscrolling is detected, Pip crouches with an angry wiggle, leaps along a 60fps parabolic arc above maximized windows right to the foreground window's `X` close button, slams its paw down with an impact burst to trigger `WM_CLOSE`, and drops back to its perch with damped landing squash.
+- **Rolling numeric transitions (`RollingNumber.jsx`, `rollingDigits.js`):** Accessible tabular-nums digit rolling on roadmap progress counts, percentages, and Pip streak/active counters — rolls only changed digits in travel direction and exposes one clean formatted label to assistive tech.
+- **Haptic feedback helper (`haptic.js`):** Capability-checked vibration feedback on confirmed task completion and drag-reorder commits (silent no-op on desktop and reduced motion).
+- **Apple UI Design v2 foundations:** Semantic motion tokens (`--motion-fast/short/normal/emphasized`), restrained 3-level elevation tokens (`--elev-1/2/3`), concentric corner tokens (`--radius-xs` through `--radius-xl`), symbol swap animation (`.symbol-swap`), mobile bottom-anchored sheet presentation for Focus/Rulebook dialogs with safe-area padding, crisp `:focus-visible` wine focus rings, `44px` coarse-pointer touch targets, and `forced-colors` support.
+- **Magnetic pill velocity & cancellation:** Added `80ms` release velocity projection, duplicate-click suppression after drag, clean `pointercancel` restoration, and live `prefers-reduced-motion` listener in `useSlidingIndicator.js`.
+
+### Fixed
+- **Instagram & PWA app detection (`foreground.cjs`, `study.mjs`):** Added local-only window title matching for browser/PWA hosts (`msedge`, `chrome`, `ApplicationFrameHost`, etc.) and returned foreground window `rect` for exact close-button targeting. Doomscroll apps (`Instagram`, `TikTok`, `Reddit`) now warn for 10 seconds before Pip leaps to close them (`WhatsApp` stays 15 min, other apps stay 3 min).
+- **Task drag reliability (`index.css`, `TaskGrip.jsx`):** Fixed `.stagger-item` fill mode (`backwards`) and moved drag tracking to `window` pointer listeners.
+
+### Changed
+- **Removed Liquid Glass:** Replaced all `backdrop-filter` blur and translucent `--glass-bg` surfaces with crisp, solid, high-contrast surfaces matching Traqo's white/ink and wine `#500b1b` design language.
+- Bumped package, lockfile, and Rust workspace versions to `3.0.0`.
+
 ## 2.4.0 — Magnetic Navigation Pill, Static Navbar & Motion System
 
 ### Added

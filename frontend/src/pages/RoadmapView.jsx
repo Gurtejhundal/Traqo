@@ -1,4 +1,6 @@
 import TaskGrip from '../components/TaskGrip'
+import RollingNumber from '../components/RollingNumber'
+import { haptic } from '../utils/haptic'
 import { schedule, localDay, weekGroups } from '../utils/schedule'
 import { computeStackTarget, stackCardStyle } from '../utils/scrollStack'
 import { useSlidingIndicator } from '../utils/useSlidingIndicator'
@@ -608,6 +610,7 @@ export default function RoadmapView() {
 
     const saveStatus = async (taskId, isDone) => {
         await axios.put(`${API_URL}/tasks/${taskId}/status`, { is_done: isDone }, { headers: authHeaders })
+        if (isDone) haptic('success')
         studyAction('task', { id: taskId, done: isDone })
     }
 
@@ -1254,9 +1257,9 @@ export default function RoadmapView() {
                 <div className="progress-section large">
                     <div className="progress-info">
                         <span className="progress-text">
-                            {completedTasks}/{totalTasks} tasks completed
+                            <RollingNumber value={completedTasks} />/{totalTasks} tasks completed
                         </span>
-                        <span className="progress-percentage">{percentage}%</span>
+                        <span className="progress-percentage"><RollingNumber value={percentage} suffix="%" /></span>
                     </div>
                     <div
                         className="progress-bar large"

@@ -78,7 +78,11 @@ export function useSlidingIndicator(activeKey) {
         if (!container) return
         let pointerId = null
         let startX = 0
+        let lastX = 0
+        let lastT = 0
+        let velocity = 0
         let dragged = false
+        let suppressClick = false
         let items = []
         let rect = null
         let top = 0
@@ -94,6 +98,9 @@ export function useSlidingIndicator(activeKey) {
             height = active.offsetHeight
             pointerId = event.pointerId
             startX = event.clientX
+            lastX = event.clientX
+            lastT = event.timeStamp
+            velocity = 0
             dragged = false
         }
 
@@ -101,6 +108,10 @@ export function useSlidingIndicator(activeKey) {
             if (pointerId === null || event.pointerId !== pointerId || !rect) return
             const dx = event.clientX - startX
             if (!dragged && Math.abs(dx) < 6) return
+            const dt = Math.max(1, event.timeStamp - lastT)
+            velocity = ((event.clientX - lastX) / dt) * 1000
+            lastX = event.clientX
+            lastT = event.timeStamp
             if (!dragged) {
                 dragged = true
                 draggingRef.current = true
@@ -111,7 +122,6 @@ export function useSlidingIndicator(activeKey) {
             const idx = nearestItemIndex(localX, centers)
             const target = items[idx]
             if (!target) return
-            // Magnetic pull: blend pointer center subtly toward nearest valid target.
             const magnetCenter = target.offsetLeft + target.offsetWidth / 2
             const blended = localX * 0.28 + magnetCenter * 0.72
             const half = target.offsetWidth / 2
@@ -129,30 +139,54 @@ export function useSlidingIndicator(activeKey) {
             draggingRef.current = false
             container.removeAttribute('data-pill-dragging')
             if (!wasDragged || !rect) return
-            const localX = event.clientX - rect.left
+            const projected = (event.clientX - rect.left) + (event.type === 'pointerup' ? velocity * 0.08 : 0)
             const centers = items.map(el => el.offsetLeft + el.offsetWidth / 2)
-            const idx = nearestItemIndex(localX, centers)
-            const target = items[idx]
+            const committed = container.querySelector('.active')
+            const target = event.type === 'pointerup' ? items[nearestItemIndex(projected, centers)] : committed
             if (target) {
                 if (stateRef.current) {
                     stateRef.current.targetLeft = target.offsetLeft
                     stateRef.current.targetRight = target.offsetLeft + target.offsetWidth
                     animate(container, top, height)
                 }
-                if (event.type === 'pointerup' && !target.classList.contains('active')) target.click()
+                if (event.type === 'pointerup' && !target.classList.contains('active')) {
+                    suppressClick = true
+                    target.click()
+                    suppressClick = false
+                }
             }
         }
 
+        const onClickCapture = (event) => {
+            if (!suppressClick) return
+            event.preventDefault()
+            event.stopPropagation()
+        }
+
+        const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+        const onMotionChange = () => {
+            if (!mq.matches || !stateRef.current) return
+            if (rafRef.current) { window.cancelAnimationFrame(rafRef.current); rafRef.current = 0 }
+            const active = container.querySelector('.active')
+            if (!active) return
+            stateRef.current = createPillState(active.offsetLeft, active.offsetLeft + active.offsetWidth)
+            paint(container, active.offsetLeft, active.offsetLeft + active.offsetWidth, active.offsetTop, active.offsetHeight, 1)
+        }
+
         container.addEventListener('pointerdown', onPointerDown)
+        container.addEventListener('click', onClickCapture, true)
         window.addEventListener('pointermove', onPointerMove)
         window.addEventListener('pointerup', onPointerEnd)
         window.addEventListener('pointercancel', onPointerEnd)
+        mq?.addEventListener?.('change', onMotionChange)
         return () => {
             if (rafRef.current) { window.cancelAnimationFrame(rafRef.current); rafRef.current = 0 }
             container.removeEventListener('pointerdown', onPointerDown)
+            container.removeEventListener('click', onClickCapture, true)
             window.removeEventListener('pointermove', onPointerMove)
             window.removeEventListener('pointerup', onPointerEnd)
             window.removeEventListener('pointercancel', onPointerEnd)
+            mq?.removeEventListener?.('change', onMotionChange)
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])

@@ -110,12 +110,16 @@ export function createStudy(saved = {}, save = () => {}, alert = () => {}) {
       if (inactive && !idle) alert('Still reading? Tap “Still here” for five quiet minutes.', prefs.sound)
       idle = inactive
       const distracted = target && prefs.blocked.includes(target.name)
+const doomscrollApps = new Set(['Instagram', 'TikTok', 'Reddit'])
       if (browser.feed || gap || idle || now < ignoreAppUntil || !distracted) away = null
-      else if (!away || away.handle !== target.handle || away.name !== target.name) away = { ...target, since: now, limit: target.name === 'WhatsApp' ? 900000 : 180000 }
+      else if (!away || away.handle !== target.handle || away.name !== target.name) {
+        const limit = target.name === 'WhatsApp' ? 900000 : doomscrollApps.has(target.name) ? 10000 : 180000
+        away = { ...target, since: now, limit, warnMs: doomscrollApps.has(target.name) ? 10000 : 15000 }
+      }
       if (away || browser.feed || idle) sleepAt = now + 30000
-      if (away && now - away.since >= away.limit - 15000 && !away.warned) {
+      if (away && now - away.since >= away.limit - away.warnMs && !away.warned) {
         away.warned = true
-        alert(prefs.close ? away.name + ' will be asked to close in 15 seconds.' : 'Back to your plan? ' + away.name + ' can wait.', prefs.sound)
+        alert(prefs.close ? away.name + ' will be asked to close in ' + Math.round(away.warnMs / 1000) + ' seconds.' : 'Back to your plan? ' + away.name + ' can wait.', prefs.sound)
       }
       if (away?.warned && prefs.close && now - away.since >= away.limit) {
         requestClose(away)

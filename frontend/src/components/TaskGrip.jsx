@@ -1,5 +1,6 @@
 import { GripVertical } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { haptic } from '../utils/haptic'
 
 export default function TaskGrip({ task, tasks, disabled, move }) {
     const drag = useRef(null)
@@ -112,6 +113,7 @@ export default function TaskGrip({ task, tasks, disabled, move }) {
             const target = active ? state.targetIndex : state.originIndex
             clearRowStyles(state.rows)
             if (endEvent.type === 'pointerup' && target !== state.originIndex) {
+                haptic('selection')
                 latest.current.move(latest.current.task, latest.current.tasks[target])
             }
         }

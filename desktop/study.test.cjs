@@ -92,3 +92,20 @@ test('reminders fire once per stage and stop when a goal is met', () => {
   study.tick(next)
   assert.equal(alerts.length, 2)
 })
+
+test('doomscroll apps like Instagram trigger angry 10s countdown and close', () => {
+  const closed = []
+  const insta = { name: 'Instagram', handle: '202/30', rect: { left: 0, top: 0, right: 1280, bottom: 720 } }
+  const study = createStudy({ prefs: { blocked: ['Instagram'], close: true } })
+  study.action('start', null, start)
+  const first = study.tick(start + 1000, 0, insta, item => closed.push(item))
+  assert.equal(first.mood, 'angry')
+  assert.equal(first.warning, 'Instagram')
+  assert.equal(first.countdown, 10)
+  for (let s = 2; s <= 10; s++) study.tick(start + s * 1000, 0, insta, item => closed.push(item))
+  assert.deepEqual(closed, [])
+  study.tick(start + 11000, 0, insta, item => closed.push(item))
+  assert.equal(closed.length, 1)
+  assert.equal(closed[0].name, 'Instagram')
+  assert.deepEqual(closed[0].rect, insta.rect)
+})

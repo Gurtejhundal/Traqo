@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 // Pip is a wine-colored cat with a cream bib and a sprouting leaf.
-export default function Pip({ mood }) {
+export default function Pip({ mood, leap }) {
     const face = useRef(null)
     useEffect(() => {
         const follow = (x, y) => {
@@ -22,7 +22,12 @@ export default function Pip({ mood }) {
     const happy = mood === 'happy'
     const angry = mood === 'angry'
     const bored = mood === 'bored'
-    return <svg ref={face} className={'pip pip-' + mood} viewBox="0 0 128 126" aria-hidden="true">
+    const phase = leap?.phase && leap.phase !== 'idle' ? leap.phase : ''
+    const className = ['pip', 'pip-' + mood, phase && 'pip-leap-' + phase].filter(Boolean).join(' ')
+    const style = phase ? {
+        transform: `rotate(${leap.rot || 0}deg) scale(${leap.sx || 1}, ${leap.sy || 1})`,
+    } : undefined
+    return <svg ref={face} className={className} style={style} viewBox="0 0 128 126" aria-hidden="true">
         <g className="pip-body">
             <path className="pip-tail" d="M89 102Q121 106 114 80" stroke="#350611" strokeWidth="12" strokeLinecap="round" fill="none"/>
             <path fill="#430918" d="M38 66Q17 111 39 114H90Q107 109 89 66Z"/>
@@ -48,6 +53,12 @@ export default function Pip({ mood }) {
             </g>
             <g fill="#741d2e"><ellipse cx="42" cy="109" rx="14" ry="7"/><ellipse cx="86" cy="109" rx="14" ry="7"/></g>
         </g>
+        {phase === 'slap' && <g className="pip-impact">
+            <circle cx="96" cy="24" r="18" fill="none" stroke="#c23247" strokeWidth="4"/>
+            <path d="M96 4v8M116 24h-8M110 10l-6 6M82 10l6 6" stroke="#c23247" strokeWidth="3.5" strokeLinecap="round"/>
+            <ellipse cx="94" cy="28" rx="13" ry="10" fill="#741d2e"/>
+            <g fill="#ffdfc4"><circle cx="88" cy="24" r="2.6"/><circle cx="94" cy="21" r="2.6"/><circle cx="100" cy="24" r="2.6"/><ellipse cx="94" cy="30" rx="4.5" ry="3.2"/></g>
+        </g>}
         {asleep && <path className="pip-sign" stroke="#590e20" fill="none" strokeWidth="3" d="M99 41h8l-8 8h9M106 24h12l-12 12h13"/>}
         {angry && <path className="pip-sign" stroke="#c23247" strokeWidth="4" strokeLinecap="round" d="M112 6v12m0 7v1"/>}
         {happy && <path className="pip-sign" fill="#c28b51" d="M104 31l-10-11c-6-9 6-15 10-7 5-8 16-2 10 7Z"/>}

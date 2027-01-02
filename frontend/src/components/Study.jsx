@@ -3,6 +3,7 @@ import { Check, Settings2, X } from 'lucide-react'
 import { apps, durations } from '../../../desktop/study.mjs'
 import { snapshot, studyAction, subscribe } from '../studyClient'
 import Pip from './Pip'
+import RollingNumber from './RollingNumber'
 import './study.css'
 
 const desktop = window.traqoStudy
@@ -64,7 +65,7 @@ function Settings({ prefs }) {
         </fieldset>
         {desktop.windows && <fieldset>
             <legend>Distracting Windows apps</legend>
-            <p>During focus, time stops in these desktop apps. WhatsApp gets 15 minutes. Other selected apps get 3 minutes. Pip warns you 15 seconds before closing.</p>
+            <p>During focus, time stops in these apps. Instagram, TikTok, and Reddit warn for 10 seconds before Pip leaps to close them. WhatsApp gets 15 minutes; other apps get 3 minutes.</p>
             <div className="pip-apps">{apps.map(name => <label key={name}>
                 <input type="checkbox" checked={prefs.blocked.includes(name)} onChange={event => change({
                     blocked: event.target.checked ? [...prefs.blocked, name] : prefs.blocked.filter(app => app !== name),
@@ -160,8 +161,8 @@ function StudyCard({ state, initialTopic = '' }) {
             {state.issue && <small role="alert">{state.issue}</small>}
         </div>
         <div className="pip-progress">
-            <strong>{state.streak} day{state.streak === 1 ? '' : 's'} in a row</strong>
-            <span>{state.active}/7 days active</span>
+            <strong><RollingNumber value={state.streak} /> day{state.streak === 1 ? '' : 's'} in a row</strong>
+            <span><RollingNumber value={state.active} />/7 days active</span>
             <div>{state.week.map((day, i) => {
                 const date = new Date(day + 'T12:00:00')
                 const completed = state.marks[i]
@@ -182,17 +183,30 @@ function playCat(name, volume) {
 export function FloatingPip() {
     const state = useStudy()
     const [reaction, setReaction] = useState('')
+    const [leap, setLeap] = useState(null)
     const click = useRef()
     const reset = useRef()
     const pointer = useRef(null)
     const dragged = useRef(false)
-    const angry = state?.mood === 'angry' && state?.distracted
+    const angry = (state?.mood === 'angry' && state?.distracted) || Boolean(leap && leap.phase !== 'idle')
     const soundEnabled = state?.prefs.sound
     const hoverEffect = usePipHover(soundEnabled, angry)
+    const lastPhase = useRef('')
     useEffect(() => {
         document.documentElement.classList.add('pet-window')
         return () => { clearTimeout(click.current); clearTimeout(reset.current) }
     }, [])
+    useEffect(() => {
+        if (!desktop?.onLeap) return
+        return desktop.onLeap(payload => {
+            setLeap(payload?.phase === 'idle' ? null : payload)
+            if (soundEnabled && payload?.phase && payload.phase !== lastPhase.current) {
+                if (payload.phase === 'crouch') playCat('yowl', .9)
+                else if (payload.phase === 'slap') playCat('chirp', .7)
+            }
+            lastPhase.current = payload?.phase || ''
+        })
+    }, [soundEnabled])
     useEffect(() => {
         if (angry && soundEnabled) playCat('yowl', .85)
     }, [angry, soundEnabled])
@@ -245,7 +259,7 @@ export function FloatingPip() {
             onMouseEnter={hoverEffect.hover} onClick={tap} onDoubleClick={doubleTap}
             onContextMenu={event => { event.preventDefault(); studyAction('hide') }}
             aria-label={alert ? 'Keep open' : 'Pet Pip. Double-click for focus. Right-click to hide.'}>
-            <Pip mood={angry ? 'angry' : hoverEffect.reaction === 'dizzy' ? 'dizzy' : reaction || hoverEffect.reaction || state.mood}/>
+            <Pip leap={leap} mood={angry ? 'angry' : hoverEffect.reaction === 'dizzy' ? 'dizzy' : reaction || hoverEffect.reaction || state.mood}/>
         </button>
     </div>
 }

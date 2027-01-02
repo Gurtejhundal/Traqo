@@ -89,7 +89,7 @@ npm run dist     # Installers in release/
 
 Build on the target OS and CPU architecture. Rust binaries (`traqo-backend`, `traqo-mcp`) and the `pdfplumber`/`pypdfium2` sidecar are built natively per runner. The workflow builds all 5 desktop targets: Ubuntu 22.04 x64, Windows x64, Windows ARM64 (`windows-11-arm`), macOS arm64, and macOS Intel. Linux builds made on a newer local distribution may require newer system libraries than the Ubuntu-built artifacts.
 
-Installer output follows `Traqo-2.4.0-<os>-<arch>.<ext>`. macOS DMG and ZIP artifacts are separate for Apple Silicon and Intel. Linux builds provide AppImage and `.deb`; Windows builds provide an NSIS installer. Binary resources and `browser-pip` live outside the ASAR archive using [electron-builder extraResources](https://www.electron.build/docs/contents/).
+Installer output follows `Traqo-3.0.0-<os>-<arch>.<ext>`. macOS DMG and ZIP artifacts are separate for Apple Silicon and Intel. Linux builds provide AppImage and `.deb`; Windows builds provide an NSIS installer. Binary resources and `browser-pip` live outside the ASAR archive using [electron-builder extraResources](https://www.electron.build/docs/contents/).
 
 The workflow creates downloadable build artifacts for 30 days. It does not automatically create a public GitHub Release. Signing is disabled in the default CI workflow. Trusted Windows signatures and Apple signing/notarization must be configured before a signed public release; signing credentials are not included in this repository.
 

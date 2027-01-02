@@ -7,6 +7,11 @@ contextBridge.exposeInMainWorld('traqoStudy', {
     ipcRenderer.on('study:gaze', receive)
     return () => ipcRenderer.removeListener('study:gaze', receive)
   },
+  onLeap(listener) {
+    const receive = (_, payload) => listener(payload)
+    ipcRenderer.on('study:leap', receive)
+    return () => ipcRenderer.removeListener('study:leap', receive)
+  },
   onOpen(listener) {
     const receive = () => listener()
     ipcRenderer.on('study:open', receive)
