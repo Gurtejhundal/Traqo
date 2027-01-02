@@ -299,7 +299,7 @@ window.setLeapFrame(0.56);
   writeFileSync(mainPath, `
 const { app, BrowserWindow } = require('electron');
 app.whenReady().then(() => {
-  const win = new BrowserWindow({ show: false, width: 720, height: 420, useContentSize: true });
+  const win = new BrowserWindow({ show: true, width: 720, height: 420, useContentSize: true });
   win.loadURL(${JSON.stringify(pathToFileURL(htmlPath).href)});
 });
 `);

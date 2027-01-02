@@ -72,6 +72,7 @@ function Settings({ prefs }) {
                 })}/>{name}
             </label>)}</div>
             {prefs.blocked.length > 0 && toggle('close', 'Close selected windows at the limit')}
+            {prefs.blocked.length > 0 && !prefs.close && <small role="note">Window closing is off — turn it on so Pip leaps in and closes selected apps.</small>}
         </fieldset>}
     </details>
 }

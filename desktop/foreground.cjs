@@ -17,6 +17,7 @@ public static class StudyWindow {
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder text, int count);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT rect);
+  [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
 }
 '@
@@ -44,9 +45,17 @@ while ($null -ne ($line = [Console]::ReadLine())) {
     $name = (Get-Process -Id $ownerId).ProcessName
     $key = "$handle/$ownerId"
     if ($request.close) {
-      $resolved = Resolve-App $handle $name @($request.name)
-      if ($request.handle -eq $key -and $resolved -ieq $request.name -and [StudyWindow]::GetForegroundWindow() -eq $handle) {
-        if (![StudyWindow]::PostMessage($handle, 16, [IntPtr]::Zero, [IntPtr]::Zero)) { throw 'Close refused' }
+      $parts = "$($request.handle)".Split('/')
+      $targetHandle = [IntPtr][int64]$parts[0]
+      [uint32]$targetPid = 0
+      if ([StudyWindow]::IsWindow($targetHandle)) {
+        $null = [StudyWindow]::GetWindowThreadProcessId($targetHandle, [ref]$targetPid)
+        $targetName = (Get-Process -Id $targetPid).ProcessName
+        $targetKey = "$targetHandle/$targetPid"
+        $resolved = Resolve-App $targetHandle $targetName @($request.name)
+        if ($request.handle -eq $targetKey -and $resolved -ieq $request.name) {
+          if (![StudyWindow]::PostMessage($targetHandle, 16, [IntPtr]::Zero, [IntPtr]::Zero)) { throw 'Close refused' }
+        }
       }
     } else {
       $match = Resolve-App $handle $name $request.apps

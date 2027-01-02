@@ -124,7 +124,8 @@ const doomscrollApps = new Set(['Instagram', 'TikTok', 'Reddit'])
       if (away?.warned && prefs.close && now - away.since >= away.limit) {
         requestClose(away)
         away = null
-        ignoreAppUntil = now + 300000
+        // Brief cooldown after a close request; Keep open (snooze) still grants 5 minutes.
+        ignoreAppUntil = now + 15000
       }
       if (!gap && !idle && !distracted && !browser.feed) session.remaining -= elapsed
       if (session.remaining <= 0) {
