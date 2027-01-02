@@ -17,7 +17,7 @@
 .focus-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .focus-controls select, .pip-settings select { min-height: 36px; padding: 6px 9px; border-radius: 6px; background: white; color: var(--text); border: 1px solid var(--border-strong); }
 .pip-progress { font-size: 13px; }
-.pip-progress span { display: block; font-size: 12px; }
+.pip-progress > span { display: block; font-size: 12px; }
 .pip-progress > div { display: flex; gap: 7px; margin-top: 10px; text-align: center; font-size: 11px; }
 .pip-progress i { margin-top: 4px; width: 24px; height: 24px; background: #ffffff0a; border: 1px solid var(--border-strong); border-radius: 50%; display: grid; place-items: center; }
 .pip-progress .won { color: white; background: var(--wine); border-color: var(--wine); }

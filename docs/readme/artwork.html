@@ -139,9 +139,9 @@ function hero(t) {
     }
   });
   text(`${doneCount}/4 TASKS COMPLETED`,662,y+330,10,700,muted);
-  text(`${Math.round(progress*100)}%`,1124,y+330,12,700,wine,'right');
-  box(816,y+322,256,5,999,'#ecece9',null);
-  if(progress>.001) box(816,y+322,256*progress,5,999,wine,null);
+  text(`${Math.round(progress*100)}%`,1046,y+330,12,700,wine,'right');
+  box(816,y+322,190,5,999,'#ecece9',null);
+  if(progress>.001) box(816,y+322,190*progress,5,999,wine,null);
 
   // Pip perched happily on the bottom-right corner
   pip(1062,y+268,0.68,doneCount>=3?1:0,t);

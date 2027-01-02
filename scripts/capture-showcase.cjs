@@ -47,7 +47,7 @@ const leapStageHtml = `<!doctype html>
   .bar { height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 14px; background: #1c1c20; color: #f5f5f7; font-size: 13px; font-weight: 600; border-bottom: 1px solid #2b2b30; }
   .xbtn { width: 32px; height: 24px; display: grid; place-items: center; border-radius: 6px; color: #f5f5f7; font-size: 15px; transition: background 120ms ease; }
   .xbtn.hit { background: #c23247; color: #fff; }
-  .feed { padding: 26px; display: grid; place-items: center; gap: 12px; height: 290px; color: rgba(255,255,255,.72); }
+  .feed { padding: 18px 26px 48px; display: grid; place-items: center; gap: 10px; height: 268px; color: rgba(255,255,255,.78); }
   .reel { width: 220px; height: 230px; border-radius: 16px; background: linear-gradient(155deg, #2d1420, #1e1e26 55%, #3d1624); border: 1px solid rgba(255,255,255,.1); display: grid; place-items: center; font-size: 13px; color: #ffdfc4; }
   .badge { position: absolute; left: 48px; bottom: 42px; padding: 6px 12px; border-radius: 999px; background: #500b1b; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .01em; }
   .pip-wrap { position: absolute; width: 108px; height: 108px; transform-origin: center bottom; }
@@ -255,6 +255,8 @@ window.setLeapFrame(0.56);
     await page.waitForTimeout(260);
     await checks.nth(1).click();
     await page.waitForTimeout(300);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(docsDir, 'roadmap.png'), fullPage: true });
     await saveFrame(page);
 
@@ -267,11 +269,9 @@ window.setLeapFrame(0.56);
       await saveFrame(page);
     }
 
-    // 4. Open Pip Daily Focus & Companion Settings dialog
+    // 4. Open Pip Daily Focus dialog
     await page.getByRole('button', { name: 'Focus and daily progress' }).click();
     await page.getByRole('dialog', { name: 'Daily focus' }).waitFor();
-    const settings = page.locator('.pip-settings summary');
-    if (await settings.count()) await settings.click();
     await page.waitForTimeout(300);
     await page.screenshot({ path: path.join(docsDir, 'pip-focus.png') });
     await saveFrame(page);
